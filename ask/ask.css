@@ -1,0 +1,23 @@
+.ask-open{margin:14px auto 0}
+.ask-open svg{width:18px;height:18px}
+#ask{position:fixed;inset:0;margin:auto;width:min(94vw,440px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:14px;color:var(--ink);background:#10131c;border:1px solid rgba(255,255,255,.14);border-radius:28px;font:16px/1.45 var(--font);text-align:left}
+#ask::backdrop{background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#ask[open]{animation:ask-in .35s var(--ease-spring,ease-out)}
+@keyframes ask-in{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.ask-stage{position:relative;aspect-ratio:1;width:min(100%,46dvh);margin:0 auto;border-radius:20px;overflow:hidden;background:#24474f url(/ask/idle.jpg) center/cover}
+.ask-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ask-talk{opacity:0;transition:opacity .16s linear}#ask-talk.on{opacity:1}
+.ask-close{position:absolute;z-index:2;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.5);cursor:pointer}
+.ask-tag{position:absolute;left:10px;bottom:10px;padding:5px 11px;border-radius:99px;font-size:13px;font-weight:600;color:#fff;background:rgba(0,0,0,.55)}
+#ask-line{min-height:4.4em;margin:12px 4px 8px;font-size:17px;color:var(--ink);text-wrap:pretty}
+#ask-line a{display:inline-block;padding:4px 0;color:var(--accent);font-weight:600;text-underline-offset:3px}
+.ask-form{display:flex;gap:8px}
+.ask-form input{flex:1;min-width:0;height:48px;padding:0 16px;border-radius:99px;border:1px solid rgba(255,255,255,.24);background:#191d29;color:var(--ink);font:inherit}
+.ask-form input::placeholder{color:var(--ink-3);opacity:1}
+.ask-form button{height:48px;padding:0 20px;border:0;border-radius:99px;font:600 16px var(--font);color:#06111f;background:var(--accent);cursor:pointer}
+.ask-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 2px;padding:0;list-style:none}
+.ask-chips button{min-height:44px;padding:0 15px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:#191d29;color:var(--ink);font:500 15px var(--font);cursor:pointer}
+.ask-chips button:hover{background:#242a3a}.ask-chips button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#ask :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-height:520px) and (orientation:landscape){#ask[open]{width:min(96vw,760px);display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-content:start}.ask-stage{grid-row:1/span 3;width:min(38vw,calc(100dvh - 60px))}#ask-line{min-height:0;margin-top:2px}}
+@media (prefers-reduced-motion:reduce){#ask[open]{animation:none}#ask-talk{transition:none}}

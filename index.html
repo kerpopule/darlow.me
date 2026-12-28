@@ -313,6 +313,7 @@ footer{ margin-top: 34px; text-align: center; font-size: 13px; color: var(--ink-
   h1{ color: #000; background: none; }
 }
 </style>
+<link rel="stylesheet" href="/ask/ask.css">
 </head>
 <body>
 <a class="skip" href="#links">Skip to links</a>
@@ -361,6 +362,7 @@ footer{ margin-top: 34px; text-align: center; font-size: 13px; color: var(--ink-
       <p class="role">AI teacher &amp; builder</p>
       <p class="meta"><svg aria-hidden="true"><use href="#i-pin"/></svg><span>Gulf Breeze, Florida</span><span aria-hidden="true">·</span><span>Navy veteran</span></p>
       <p class="bio">Former Navy aircrew, police officer and math teacher — now I teach <strong>practical AI</strong> and build the tools I wish existed. Founder of <strong>AutoEDU.ai</strong>, CEO &amp; co-founder of <strong>Source4AI</strong>. Find one useful job, keep a human in charge, build from there.</p>
+      <button class="btn glass ask-open" type="button" id="ask-open" aria-haspopup="dialog"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 7v2M6 3v10M10 5v6M14 7v2"/></svg>Ask about Steve</button>
 
       <div class="actions">
         <a class="btn primary glass" id="email-btn" href="#reach" data-u="steve" data-d="source4ai.com">
@@ -576,5 +578,13 @@ footer{ margin-top: 34px; text-align: center; font-size: 13px; color: var(--ink-
 })();
 </script>
 <noscript><style>.rise{ opacity: 1 !important; transform: none !important; filter: none !important; animation: none !important; }</style></noscript>
+<dialog id="ask" aria-label="Ask about Steve">
+  <div class="ask-stage"><video id="ask-idle" muted loop playsinline preload="none" aria-hidden="true"></video><video id="ask-talk" playsinline preload="none" aria-hidden="true"></video>
+  <button class="ask-close" id="ask-close" type="button" aria-label="Close"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button><span class="ask-tag">Mara · AI assistant</span></div>
+  <p id="ask-line" role="status"></p>
+  <div><form class="ask-form"><input id="ask-q" name="q" autocomplete="off" enterkeyhint="send" maxlength="200" placeholder="Ask a question" aria-label="Your question"><button>Ask</button></form>
+  <ul class="ask-chips"></ul></div>
+</dialog>
+<script src="/ask/ask.js" defer></script>
 </body>
 </html>
