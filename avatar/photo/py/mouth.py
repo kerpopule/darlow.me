@@ -35,4 +35,54 @@ def join(plan, said, rest, gap=0.0, press=0.02, grin=0.0):
         want[0] += shut * (-press - gap - want[0])
         m["exp"] = m["exp"].copy()
         m["exp"][0, LIPS] += (want - now) @ MOVE
+        m["shut"] = shut
     return plan
+
+
+def smile(e):
+    """LivePortrait's update_delta_new_smile (live_portrait_wrapper.py, MIT), 21 x 3."""
+    d = np.zeros((21, 3), np.float32)
+    for i, k, v in ((20, 1, -0.01), (14, 1, -0.02), (17, 1, 0.0065), (17, 2, 0.003), (13, 1, -0.00275), (16, 1, -0.00275), (3, 1, -0.0035), (7, 1, -0.0035)):
+        d[i, k] = e * v
+    return d.reshape(1, 63)
+
+
+def rest_shut(plan, voice, rest, press=0.0, warm=0.0):
+    """While nobody speaks, the lips stay where they rest, closed: the motion network opens them a little in every blink.
+    voice: per picture, 1 while it speaks, less while it is silent. press: how firmly they are held shut (0: as in the photo). warm: a little smile while silent."""
+    glad = smile(warm)
+    still = rest.copy()
+    still[0, LIPS] -= press * MOVE[0]
+    for m, v in zip(plan, voice):
+        m["exp"] = m["exp"].copy()
+        m["exp"][0, LIPS] = still[0, LIPS] + v * (m["exp"][0, LIPS] - still[0, LIPS])
+        m["exp"] += (1 - v) * glad
+        m["shut"] = 1 - v + v * m.get("shut", 0.0) if press else 0.0
+    return plan
+
+
+def speaking(wav, n, hop):
+    """How much each of n pictures is part of speech, from the sound alone."""
+    loud = np.array([np.sqrt(np.mean(np.square(wav[i * hop:(i + 1) * hop]))) if i * hop < len(wav) else 0.0 for i in range(n)])
+    on = np.flatnonzero(loud > max(0.003, 0.05 * float(loud.max(initial=0.0))))
+    if not len(on):
+        return np.full(n, 0.0, np.float32)
+    near = np.abs(np.arange(n)[:, None] - on[None]).min(1)
+    return (0.12 + 0.88 * (0.5 + 0.5 * np.cos(np.pi * np.clip((near - 3) / 7, 0, 1)))).astype(np.float32)
+
+
+def tipped(kp_s, kp_d, shut):
+    """The drawing network opens closed lips a little when the head tips down, so they are pressed more then (outside/nodcal.py).
+    kp_s, kp_d: n x 21 x 3, the points of the photo and of each picture. shut: per picture, how much the lips are to be shut."""
+    out = kp_d.reshape(-1, 63).copy()
+    a = kp_s.reshape(-1, 21, 3)[0]
+    a = a - a.mean(0)
+    for k, w in zip(out, shut):
+        if w < 0.01:
+            continue
+        b = k.reshape(21, 3)
+        u, _, v = np.linalg.svd(a.T @ (b - b.mean(0)))
+        q = u @ np.diag([1, 1, np.sign(np.linalg.det(u @ v))]) @ v
+        tip = -np.degrees(np.arctan2(q[1, 2], q[2, 2]))
+        k[LIPS] -= w * min(0.06, 0.0055 * max(0.0, tip - 2.0)) * MOVE[0]
+    return out.reshape(kp_d.shape).astype(np.float32)

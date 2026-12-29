@@ -83,6 +83,8 @@ from ampixa_talkinghead.ops.motion_stitch import MotionStitch, transform_keypoin
 HEAD = {"pitch": 1.6, "yaw": 2.4, "roll": 1.9}  # the makers' dial for head movement
 EMOTIONS = ("angry", "disgust", "fear", "happy", "neutral", "sad", "surprise", "contempt")  # as avatar.py
 # How the lips of a wide open mouth differ from closed ones (one picture of the makers' motion network, lips only).
+WARM = 0.5  # LivePortrait's smile, 0 to 1.3; more smears closed lips
+OPEN = 0.72  # so far is the mouth opened for the source picture; more, and lips darken, most of all under a beard (outside/srcs2.py)
 TEETH = {6: (0.00060, 0.00060, 0.00000), 12: (0.00001, 0.00028, 0.00004), 14: (0.00068, 0.00318, -0.00002), 17: (0.00156, -0.00087, 0.00201), 19: (-0.00107, 0.04474, 0.01057), 20: (-0.00039, -0.01123, -0.00452)}
 FPS, SR, HOP25 = 25, 16000, 640  # as avatar.py / nets/hubert_student.py
 
@@ -230,14 +232,50 @@ class WebAvatar:
         """The control points of the photo, and those with the mouth open; None if the photo shows teeth itself."""
         if self.gap > 0.07:
             return None
-        self.press = 0.042
+        self.press = 0.035
         x = dict(self.info["x_s_info_lst"][0])
         kp_s = transform_keypoint(x)
         d = np.zeros((21, 3), np.float32)
         for i, v in TEETH.items():
-            d[i] = v
+            d[i] = OPEN * np.asarray(v, np.float32)
         x["exp"] = x["exp"] + d.reshape(1, -1)
         return to_js({"kp_s": to_js(kp_s.astype(np.float32).ravel()), "kp_t": to_js(transform_keypoint(x).astype(np.float32).ravel())}, dict_converter=js.Object.fromEntries)
+
+    def opened(self, img_rgb):
+        """The same person in the same place with the mouth open: what everything is drawn from, with real teeth."""
+        crop, _, img = self.half
+        h, w = img.shape[:2]
+        img2 = np.asarray(img_rgb, dtype=np.uint8)
+        if img2.shape[:2] != (h, w):
+            img2 = cv2.resize(img2, (w, h), interpolation=cv2.INTER_AREA)
+        M = cv2.invertAffineTransform(np.asarray(crop["M_c2o"], dtype=np.float64)[:2])
+        c = cv2.warpAffine(img2, M, (512, 512), flags=cv2.INTER_AREA if M[0, 0] < 1 else cv2.INTER_LINEAR)
+        return feeds(img256=(cv2.resize(c, (256, 256), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0).transpose(2, 0, 1)[None].copy())
+
+    def opened_points(self, pred):
+        self.press = 0.057   # the source mouth is wide open, so p, b and m need a firmer press
+        pred = back(pred)
+        kp = {k: pred[k].astype(np.float32) for k in ("pitch", "yaw", "roll", "t", "exp", "scale", "kp")}
+        kp["exp"], kp["kp"] = kp["exp"].reshape(1, -1), kp["kp"].reshape(1, -1)
+        return to_js(transform_keypoint(kp).astype(np.float32).ravel())
+
+    def hold(self, firm=0.0):
+        """How firmly the lips are shut at rest. Who smiles openly in the photo goes on smiling."""
+        return 0.0 if self.gap > 0.07 else self.apart + self.press + firm
+
+    def warm(self):
+        """How much it smiles while it listens; who smiles in the photo already does."""
+        return 0.0 if self.gap > 0.07 else WARM * max(0.0, 1 - self.grin / 0.05)
+
+    def poses(self):
+        """The photo with the mouth from shut to half open, for the averages inside the drawing network."""
+        x = dict(self.info["x_s_info_lst"][0])
+        d = np.zeros((21, 3), np.float32)
+        for i, v in TEETH.items():
+            d[i] = v
+        wide = 1 if self.gap <= 0.07 else 0.5
+        all = [transform_keypoint({**x, "exp": x["exp"] + wide * k * d.reshape(1, -1)}).astype(np.float32).ravel() for k in (0, 0.15, 0.3, 0.45, 0.6)]
+        return to_js({"kp_s": to_js(all[0]), "kp": to_js(np.concatenate(all))}, dict_converter=js.Object.fromEntries)
 
     def image(self):
         """The (possibly resized) photo the render composites onto, as (uint8 bytes, width, height)."""
@@ -321,6 +359,8 @@ class WebAvatar:
         first = {k: v.copy() if hasattr(v, "copy") else v for k, v in motion[0].items()}   # all movement is measured from here
         if said is not None:
             mouth.join(motion, said.to_py(), rest, self.apart, self.press + firm, self.grin)
+        mouth.rest_shut(motion, mouth.speaking(self.wav, len(motion), HOP25), rest, self.hold(firm), self.warm())
+        shut = [m.pop("shut", 0.0) for m in motion]
         ctrl = dict(kw["overall_ctrl_info"])
         ctrl["pose_gain"] = head_motion
         ms = MotionStitch(lambda kp_s, kp_d: kp_d)  # stitching is the last step and runs in JS on the result
@@ -332,7 +372,7 @@ class WebAvatar:
         ms.set_Nd(n)
         kp = [ms(info["x_s_info_lst"][0], motion[i], **self.gest[i]) for i in range(len(motion))]
         kp_s = np.concatenate([k[0] for k in kp]).astype(np.float32)
-        kp_d = np.concatenate([k[1] for k in kp]).astype(np.float32)
+        kp_d = mouth.tipped(kp_s, np.concatenate([k[1] for k in kp]).astype(np.float32), shut)
         return to_js({"n": len(motion), "kp_s": to_js(kp_s.ravel()), "kp_d": to_js(kp_d.ravel())},
                      dict_converter=js.Object.fromEntries)
 
@@ -399,10 +439,10 @@ class Live:
         steady(plan, self.rest)
         if said is not None:
             mouth.join(plan, said.to_py(), self.rest, self.a.apart, self.a.press + firm, self.a.grin)
-        for m, v in zip(plan, voice):
-            m["exp"] = np.where(self.LIPS, self.rest + v * (m["exp"] - self.rest), m["exp"])
+        mouth.rest_shut(plan, voice, self.rest, self.a.hold(firm), self.a.warm())
+        shut = [m.pop("shut", 0.0) for m in plan]
         kp = [self.ms(x, m, **g) for m, g in zip(plan, self.gest)]
-        kp_d = np.concatenate([k[1] for k in kp]).astype(np.float32)
+        kp_d = mouth.tipped(kp[0][0], np.concatenate([k[1] for k in kp]).astype(np.float32), shut)
         if self.shown is not None:   # planned too late to join smoothly: what is on the screen glides over instead of jumping
             f, old = self.shown
             off = old[min(max(self.s - 1 - f, 0), len(old) - 1)] - kp_d[0]
