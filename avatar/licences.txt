@@ -1,0 +1,37 @@
+Make your own avatar (darlow.me/avatar): what it is made of
+
+Lips and page: gnm-live-face, changed. MIT License, see below.
+Ready-made people: invented, made with AI for this page.
+Uploaded photos: SoulX-FlashTalk by Soul-AILab, Apache License 2.0, run by an outside AI service.
+Voice: Pocket TTS "english_18m_refl_2026-10" by Kyutai (github.com/kyutai-labs/pocket-tts), converted to ONNX by vidalmaxime (huggingface.co/maxime/pocket-tts-18m-onnx), loaded from there. Creative Commons Attribution 4.0, creativecommons.org/licenses/by/4.0
+  Use of the voice model must be lawful. Not allowed, among other things: imitating or copying a voice without the clear and lawful consent of its owner; deception, such as fake news or fraudulent calls, or passing off made speech as a real recording; and unlawful, harmful, harassing, hateful or privacy-invasive content.
+The ready voices June and Max: synthetic, made with Kokoro-82M (Apache License 2.0).
+HeadAudio and lipsync-en (TalkingHead, Mika Suominen), ONNX Runtime Web (Microsoft): MIT License.
+Pronunciations: CMU Pronouncing Dictionary, changed. Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+  Redistribution and use in source and binary forms, with or without modification, are permitted provided that redistributions keep this copyright notice and the following disclaimer.
+  THIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY "AS IS" AND ANY EXPRESSED OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL CARNEGIE MELLON UNIVERSITY NOR ITS EMPLOYEES BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE.
+
+----- MIT License -----
+Copyright (c) 2026 Chris Cheng
+The above copyright notice and this permission notice shall be included in all
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+HeadAudio, TalkingHead: Copyright (c) 2023-2025 Mika Suominen
+ONNX Runtime: Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
