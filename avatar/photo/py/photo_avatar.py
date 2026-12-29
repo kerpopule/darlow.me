@@ -73,6 +73,7 @@ from pyodide.ffi import to_js  # noqa: E402
 from ampixa_talkinghead._compositor import PutBack  # noqa: E402
 from ampixa_talkinghead.detector import FaceLandmarks  # noqa: E402
 from acting import Acting  # noqa: E402
+import mouth  # noqa: E402
 from ampixa_talkinghead.ops.audio2motion import Audio2Motion  # noqa: E402
 from ampixa_talkinghead.ops.condition_handler import ConditionHandler  # noqa: E402
 from ampixa_talkinghead.ops.crop import crop_image  # noqa: E402
@@ -210,6 +211,9 @@ class WebAvatar:
         self.x, self.half = x, (crop, eyes, img)
         d = lambda a, b: float(np.linalg.norm(mesh[a, :2] - mesh[b, :2]))
         self.gap = d(13, 14) / max(d(61, 291), 1e-6)   # how open the mouth is in the photo
+        self.press = 0.02 if self.gap < 0.03 else 0.065
+        self.grin = max(0.0, d(61, 291) / max(d(234, 454), 1e-6) - 0.41)
+        self.apart = max(0.0, d(13, 14) / max(d(234, 454), 1e-6) - 0.002)
 
     def face(self):
         return feeds(img256=self.x)
@@ -226,6 +230,7 @@ class WebAvatar:
         """The control points of the photo, and those with the mouth open; None if the photo shows teeth itself."""
         if self.gap > 0.07:
             return None
+        self.press = 0.042
         x = dict(self.info["x_s_info_lst"][0])
         kp_s = transform_keypoint(x)
         d = np.zeros((21, 3), np.float32)
@@ -309,16 +314,20 @@ class WebAvatar:
         np.random.seed(seed)
         self._motion_start(feat, _emotion(emotion, self.kw["emo"]))
 
-    def plan(self, head_motion=HEAD):
+    def plan(self, head_motion=HEAD, said=None):
         """Returns {"n", "kp_s", "kp_d"} (kp: n x 21 x 3 float32, flattened for JS), before stitching."""
-        n, motion, kw, info = self.n, steady(self.motion, self.motion[0]["exp"].copy()), self.kw, self.info
+        rest = self.motion[0]["exp"].copy()
+        n, motion, kw, info = self.n, steady(self.motion, rest), self.kw, self.info
+        first = {k: v.copy() if hasattr(v, "copy") else v for k, v in motion[0].items()}   # all movement is measured from here
+        if said is not None:
+            mouth.join(motion, said.to_py(), rest, self.apart, self.press, self.grin)
         ctrl = dict(kw["overall_ctrl_info"])
         ctrl["pose_gain"] = head_motion
         ms = MotionStitch(lambda kp_s, kp_d: kp_d)  # stitching is the last step and runs in JS on the result
         ms.setup(N_d=kw["N_d"], use_d_keys=kw["use_d_keys"], relative_d=kw["relative_d"], drive_eye=kw["drive_eye"],
                  delta_eye_arr=None,  # the network moves the eyes itself, blinks too (see acting.py)
                  fade_out_keys=tuple(kw["fade_out_keys"]), fade_type=kw["fade_type"], flag_stitching=kw["flag_stitching"],
-                 is_image_flag=True, x_s_info=info["x_s_info_lst"][0], d0=None, ch_info=kw["ch_info"],
+                 is_image_flag=True, x_s_info=info["x_s_info_lst"][0], d0=first, ch_info=kw["ch_info"],
                  overall_ctrl_info=ctrl)
         ms.set_Nd(n)
         kp = [ms(info["x_s_info_lst"][0], motion[i], **self.gest[i]) for i in range(len(motion))]
@@ -371,7 +380,7 @@ class Live:
         cond = self.ch(np.asarray(feat.to_py(), np.float32).reshape(80, -1), 0)
         return feeds(kp_cond=np.asarray(self.a2m.kp_cond, np.float32), aud_cond=cond[None].astype(np.float32))
 
-    def accept(self, motion, e, voice):
+    def accept(self, motion, e, voice, said=None):
         """voice: per picture, 1 while it speaks, less while it is silent (as the makers' vad_alpha, but for the lips only, so that it still blinks)."""
         voice = np.asarray(voice.to_py(), np.float32)
         new = np.asarray(motion.to_py(), np.float32).reshape(80, 265).copy()
@@ -388,6 +397,8 @@ class Live:
         if self.rest is None:
             self.rest = plan[0]["exp"].copy()
         steady(plan, self.rest)
+        if said is not None:
+            mouth.join(plan, said.to_py(), self.rest, self.a.apart, self.a.press, self.a.grin)
         for m, v in zip(plan, voice):
             m["exp"] = np.where(self.LIPS, self.rest + v * (m["exp"] - self.rest), m["exp"])
         kp = [self.ms(x, m, **g) for m, g in zip(plan, self.gest)]

@@ -79,3 +79,12 @@ the motion live, and keeps the lips at rest while nothing is said. The head move
 Eyes and eyebrows: acting.py uses LivePortrait's own controls for the gaze and the eyebrows (update_delta_new_eyeball_direction and
 update_delta_new_eyebrow, MIT, notice above); in motion_stitch.py the eyes make up for more of the head movement. Teeth: if the mouth is
 closed in the photo, the network draws one picture with an open mouth first, and all pictures are drawn from that one.
+
+callable-lipsync 0.9.0, model "nano" (https://github.com/callabledev/callable-lipsync), Apache License 2.0 (see LICENSE.txt).
+It decides how lips and jaw move with the sounds; photo/py/mouth.py joins that with the motion network. Files: m/mouth.data (its
+nine networks in one file, unchanged), m/mouth.json.
+
+    Copyright 2026 Callable
+    This product includes callable-lipsync, a speech-to-face model by Callable.
+    Its numbers follow FLAME 2023 Open (https://flame.is.tue.mpg.de/, CC BY 4.0); that model is not included.
+    The map to lip measures in m/mouth.json was fitted with GNM Head (https://github.com/google/GNM, Copyright Google LLC, Apache License 2.0).
