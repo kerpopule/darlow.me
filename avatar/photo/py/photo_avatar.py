@@ -314,13 +314,13 @@ class WebAvatar:
         np.random.seed(seed)
         self._motion_start(feat, _emotion(emotion, self.kw["emo"]))
 
-    def plan(self, head_motion=HEAD, said=None):
+    def plan(self, head_motion=HEAD, said=None, firm=0.0):
         """Returns {"n", "kp_s", "kp_d"} (kp: n x 21 x 3 float32, flattened for JS), before stitching."""
         rest = self.motion[0]["exp"].copy()
         n, motion, kw, info = self.n, steady(self.motion, rest), self.kw, self.info
         first = {k: v.copy() if hasattr(v, "copy") else v for k, v in motion[0].items()}   # all movement is measured from here
         if said is not None:
-            mouth.join(motion, said.to_py(), rest, self.apart, self.press, self.grin)
+            mouth.join(motion, said.to_py(), rest, self.apart, self.press + firm, self.grin)
         ctrl = dict(kw["overall_ctrl_info"])
         ctrl["pose_gain"] = head_motion
         ms = MotionStitch(lambda kp_s, kp_d: kp_d)  # stitching is the last step and runs in JS on the result
@@ -380,7 +380,7 @@ class Live:
         cond = self.ch(np.asarray(feat.to_py(), np.float32).reshape(80, -1), 0)
         return feeds(kp_cond=np.asarray(self.a2m.kp_cond, np.float32), aud_cond=cond[None].astype(np.float32))
 
-    def accept(self, motion, e, voice, said=None):
+    def accept(self, motion, e, voice, said=None, firm=0.0):
         """voice: per picture, 1 while it speaks, less while it is silent (as the makers' vad_alpha, but for the lips only, so that it still blinks)."""
         voice = np.asarray(voice.to_py(), np.float32)
         new = np.asarray(motion.to_py(), np.float32).reshape(80, 265).copy()
@@ -398,7 +398,7 @@ class Live:
             self.rest = plan[0]["exp"].copy()
         steady(plan, self.rest)
         if said is not None:
-            mouth.join(plan, said.to_py(), self.rest, self.a.apart, self.a.press, self.a.grin)
+            mouth.join(plan, said.to_py(), self.rest, self.a.apart, self.a.press + firm, self.a.grin)
         for m, v in zip(plan, voice):
             m["exp"] = np.where(self.LIPS, self.rest + v * (m["exp"] - self.rest), m["exp"])
         kp = [self.ms(x, m, **g) for m, g in zip(plan, self.gest)]
