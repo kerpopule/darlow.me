@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Make your own talking avatar · Steve Darlow</title>
-<meta name="description" content="Pick a person, talk with it out loud, or copy your own voice. Live in your browser.">
+<meta name="description" content="Pick a person or your own photo, give it a voice, and talk with it out loud. All in your browser.">
 <link rel="canonical" href="https://darlow.me/avatar/">
 <meta property="og:title" content="Make your own talking avatar">
-<meta property="og:description" content="Pick a person, talk with it out loud, or copy your own voice. Live in your browser.">
+<meta property="og:description" content="Pick a person or your own photo, give it a voice, and talk with it out loud. All in your browser.">
 <meta property="og:url" content="https://darlow.me/avatar/">
 <meta property="og:image" content="https://darlow.me/avatar/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0d14">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="/avatar/assets/index-B8YglKH9.js"></script>
+  <script type="module" crossorigin src="/avatar/assets/index-BkFlBOJp.js"></script>
   <link rel="stylesheet" crossorigin href="/avatar/assets/index-2Vyh5b9V.css">
 </head>
 <body>
-<div class="show"><img id="still" src="/avatar/people/mara-big.jpg" alt=""><canvas id="stage" role="img" aria-label="The talking person"></canvas><video id="made" playsinline hidden></video><video id="loop" muted loop playsinline aria-hidden="true"></video><span id="made-by" hidden>Made with AI</span></div>
+<div class="show"><img id="still" src="/avatar/people/mara-big.jpg" alt=""><canvas id="stage" role="img" aria-label="The talking person"></canvas><video id="made" playsinline hidden></video><video id="loop" muted loop playsinline aria-hidden="true"></video></div>
 <header><a href="/" aria-label="Back to darlow.me">‹ darlow.me</a><h1>Make your avatar</h1></header>
 <p id="news" role="status">One moment…</p>
 <main class="sheet">
@@ -34,13 +34,13 @@
     <button role="tab" id="t-talk" aria-controls="talk" aria-selected="false" tabindex="-1">Say</button>
   </div>
   <section id="face" role="tabpanel" aria-labelledby="t-face">
-    <h2>Pick a person</h2>
-    <div id="people" class="faces" role="radiogroup" aria-label="Person"></div>
-    <div id="mine" hidden><h2>Or use your own photo</h2>
+    <div id="mine" hidden><h2>Use your own photo</h2>
     <label class="check"><input type="checkbox" id="me"> This is me, and I am 18 or older</label>
     <div class="two"><button class="main" id="camera" disabled>Take a selfie</button><button id="photo" disabled>Upload a photo</button></div>
     <input type="file" id="file" accept="image/*" hidden>
-    <p class="small">Your photo and the made voice are sent to our server and an outside AI service to make the video. We do not keep them.</p></div>
+    <p class="small" id="mine-say">Your photo stays on this device; the video is made here too. The first time, the face engine loads (about 220 MB, so better on Wi-Fi).</p></div>
+    <h2 id="pick" style="margin-top:18px">Or pick a ready-made person</h2>
+    <div id="people" class="faces" role="radiogroup" aria-label="Person"></div>
     <p class="small">These people are invented. They run on your own device.</p>
   </section>
   <section id="voice" role="tabpanel" aria-labelledby="t-voice" hidden>
@@ -51,12 +51,13 @@
   </section>
   <section id="talk" role="tabpanel" aria-labelledby="t-talk" hidden>
     <form><textarea id="text" rows="3" maxlength="400" aria-label="What it should say" placeholder="Type what it should say"></textarea><button class="main" id="speak">Speak</button></form>
+    <button class="wide" id="save" hidden style="margin-top:12px">Save the video</button>
     <div class="chips" id="lines"></div>
     <progress id="load" max="1" hidden></progress>
     <p class="small"><span id="who"></span> The voice is made by AI.</p>
   </section>
   <details class="credits"><summary>How it works</summary>
-    <p>The ready-made people are invented; their lips follow the voice live on your device. The voice is <a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a> by Kyutai, in the browser version by vidalmaxime (both CC BY 4.0). When you talk to it, <a href="https://github.com/moonshine-ai/moonshine">Moonshine</a> (MIT) understands your words on your device, and Gemma 4 by Google, running at Cloudflare, answers. The voice and listening files come from huggingface.co. The lips build on <a href="https://github.com/chengboonrong/gnm-live-face">gnm-live-face</a> (MIT).<span id="mine-by" hidden> Your own photo is made to talk by <a href="https://github.com/Soul-AILab/SoulX-FlashTalk">SoulX-FlashTalk</a> (Apache 2.0).</span> Only use a face or voice that is yours. <a href="/avatar/licences.txt">Licences</a></p>
+    <p>The ready-made people are invented; their lips follow the voice live on your device. The voice is <a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a> by Kyutai, in the browser version by vidalmaxime (both CC BY 4.0). When you talk to it, <a href="https://github.com/moonshine-ai/moonshine">Moonshine</a> (MIT) understands your words on your device, and Gemma 4 by Google, running at Cloudflare, answers. The voice and listening files come from huggingface.co. The lips build on <a href="https://github.com/chengboonrong/gnm-live-face">gnm-live-face</a> (MIT). Your own photo is made to talk by <a href="https://github.com/Ampixa/talkinghead">talkinghead</a> by Ampixa (Apache 2.0, built on Ditto and LivePortrait), on your device; its makers ask that nobody uses it to put words into other people’s mouths. Only use a face or voice that is yours. <a href="/avatar/licences.txt">Licences</a></p>
   </details>
 </main>
 <dialog id="cam" aria-labelledby="cam-say">

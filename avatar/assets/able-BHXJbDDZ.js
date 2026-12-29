@@ -1,0 +1,1 @@
+async function e(){let e=await navigator.gpu?.requestAdapter().catch(()=>null);if(!e)return`graphics`;if(!e.features.has(`shader-f16`))return`half`;if(typeof VideoEncoder>`u`||typeof AudioEncoder>`u`)return`video`}export{e as missing};
