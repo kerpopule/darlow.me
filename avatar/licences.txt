@@ -15,8 +15,10 @@ Pronunciations: CMU Pronouncing Dictionary, changed. Copyright (C) 1993-2015 Car
 
 A visitor's own photo is animated by ampixa-talkinghead: Copyright 2026 Ampixa, Apache License 2.0, derived from Ditto (Ant Group, Apache
 License 2.0), LivePortrait (Kuaishou, MIT) and S2G-MDDiffusion (MIT). Full text and notices: /avatar/photo/LICENSE.txt and
-/avatar/photo/NOTICE.txt. Changed here: the warping, appearance and drawing networks are stored in an equal form that all browsers
-can run, in half precision; the browser code is adapted. Weights: huggingface.co/suryatmodulus/talkinghead (Apache License 2.0).
+/avatar/photo/NOTICE.txt. Changed here: the drawing network (the full one) and the appearance network are stored in an equal form that all browsers can run, the
+drawing network with 8 bit weights; it is calculated by a WebGPU program written for this page. The motion network is the original one of
+Ditto, with 8 bit weights and ten steps. The browser code is adapted, and planning also works live. Weights:
+huggingface.co/suryatmodulus/talkinghead and huggingface.co/digital-avatar/ditto-talkinghead (both Apache License 2.0).
 Also loaded for it: MediaPipe Tasks (Google, Apache License 2.0), Pyodide (MPL 2.0, pyodide.org), NumPy (BSD 3-Clause),
 OpenCV (Apache License 2.0), unchanged; their source: github.com/pyodide/pyodide, release 0.29.0. mp4-muxer: Copyright (c) 2023 Vanilagy, MIT.
 

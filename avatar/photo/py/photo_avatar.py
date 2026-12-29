@@ -10,8 +10,7 @@ _compositor.PutBack unchanged (copied into the Pyodide filesystem by web/app.js)
     is reused as is, only mesh() calls JS;
   - the per-frame render (warp + decoder + paste-back + encode) runs in JS; Python returns the per-frame keypoints
     and the paste-back maps.
-  - the motion noise comes from numpy's generator, not torch.randn, so a seed gives a different (equally valid)
-    sample than the Python package; `noise` lets a parity test inject the package's draws. Blink timing (`random`)
+  - the motion network is Ditto's original one, run in ten steps by the browser (nets.worker.ts), not the one-step copy. Blink timing (`random`)
     is seeded exactly as avatar._seed, so it matches the package.
 """
 import io
@@ -68,7 +67,6 @@ from ampixa_talkinghead.ops.motion_stitch import MotionStitch  # noqa: E402
 
 EMOTIONS = ("angry", "disgust", "fear", "happy", "neutral", "sad", "surprise", "contempt")  # as avatar.py
 FPS, SR, HOP25 = 25, 16000, 640  # as avatar.py / nets/hubert_student.py
-T_MAX = 999
 
 
 def feeds(**f):
@@ -125,25 +123,22 @@ class JSFaceLandmarks(FaceLandmarks):
         return np.asarray(res.to_py(), dtype=np.float32).reshape(-1, 3)
 
 
-class _OneStepMotion:
-    """avatar._OneStepMotion with the network in onnxruntime-web and numpy noise."""
+class _Motion:
+    """Stands in for the motion network: hands out what it needs; the browser runs its steps and answers."""
 
     seq_frames = 80
 
-    def __init__(self, rng, noise=None):
-        self.rng, self.noise = rng, list(noise) if noise is not None else None
+    def __init__(self):
         self.answer = self.want = None
 
     def setup(self, sampling_timesteps):
         pass
 
     def __call__(self, kp_cond, aud_cond, sampling_timesteps):
-        if self.answer is None:
-            x_T = self.noise.pop(0) if self.noise else self.rng.standard_normal((1, self.seq_frames, 265), dtype=np.float32)
-        else:
+        if self.answer is not None:
             got, self.answer = self.answer, None
             return got
-        self.want = feeds(x=np.asarray(x_T, np.float32), kp_cond=np.asarray(kp_cond, np.float32), aud_cond=np.asarray(aud_cond, np.float32), t=np.full((1,), T_MAX, np.int64))
+        self.want = feeds(kp_cond=np.asarray(kp_cond, np.float32), aud_cond=np.asarray(aud_cond, np.float32))
         raise Need
 
 
@@ -232,11 +227,11 @@ class WebAvatar:
             h = np.concatenate([h, np.repeat(h[:, -1:], t50 - h.shape[1], axis=1)], axis=1)
         return feeds(h25=h[:, :t50].reshape(h.shape[0], n, 2, -1).mean(2).astype(np.float32))
 
-    def _motion_start(self, aud_feat, emo, rng, noise):
+    def _motion_start(self, aud_feat, emo):
         kw = self.kw
         ch = ConditionHandler(use_emo=True, use_sc=True, use_eye_open=True, use_eye_ball=True, seq_frames=80)
         ch.setup(self.info, emo, eye_f0_mode=kw["eye_f0_mode"], ch_info=kw["ch_info"])
-        self.net = _OneStepMotion(rng, noise)
+        self.net = _Motion()
         a2m = Audio2Motion(self.net)
         a2m.setup(ch.x_s_info_0, overlap_v2=kw["overlap_v2"], fix_kp_cond=kw["fix_kp_cond"],
                   fix_kp_cond_dim=kw["fix_kp_cond_dim"], sampling_timesteps=1, online_mode=False,
@@ -264,13 +259,12 @@ class WebAvatar:
         self.motion = a2m.cvt_fmt(res)
         return None
 
-    def begin(self, res, emotion=None, seed=1, noise=None):
+    def begin(self, res, emotion=None, seed=1):
         """res: the audio network's answer. Then move() until it returns None, then plan()."""
         feat = back(res)["feat"][0]
-        rng = np.random.default_rng(seed)
         random.seed(seed)  # as avatar._seed: MotionStitch draws blink timing from `random` (identical to the package)
         np.random.seed(seed)
-        self._motion_start(feat, _emotion(emotion, self.kw["emo"]), rng, noise)
+        self._motion_start(feat, _emotion(emotion, self.kw["emo"]))
 
     def plan(self, head_motion=1.0, gestures=None):
         """Returns {"n", "kp_s", "kp_d"} (kp: n x 21 x 3 float32, flattened for JS), before stitching."""
@@ -291,3 +285,67 @@ class WebAvatar:
         kp_d = np.concatenate([k[1] for k in kp]).astype(np.float32)
         return to_js({"n": len(motion), "kp_s": to_js(kp_s.ravel()), "kp_d": to_js(kp_d.ravel())},
                      dict_converter=js.Object.fromEntries)
+
+
+class Live:
+    """The same planning for a conversation: the motion goes on for ever and can change its mind.
+
+    Pictures are counted from the start. begin(feat, s) asks for the motion of the 80 pictures from s on; accept(answer, e)
+    joins it to what was planned before (the makers' cross-fade, over FUSE pictures) and gives the control points up to e.
+    """
+
+    FUSE = 10
+    LIPS = np.isin(np.repeat(np.arange(21), 3), (6, 12, 14, 17, 19, 20))[None]
+
+    def __init__(self, avatar, emotion=None):
+        self.a, kw, info = avatar, avatar.kw, avatar.info
+        self.kw = kw
+        self.ch = ConditionHandler(use_emo=True, use_sc=True, use_eye_open=True, use_eye_ball=True, seq_frames=80)
+        self.ch.setup(info, _emotion(emotion, kw["emo"]), eye_f0_mode=kw["eye_f0_mode"], ch_info=kw["ch_info"])
+        self.a2m = Audio2Motion(_Motion())
+        self.a2m.setup(self.ch.x_s_info_0, overlap_v2=self.FUSE, fix_kp_cond=kw["fix_kp_cond"], fix_kp_cond_dim=kw["fix_kp_cond_dim"],
+                       sampling_timesteps=10, online_mode=False, v_min_max_for_clip=kw["v_min_max_for_clip"], smo_k_d=kw["smo_k_d"])
+        self.ms = MotionStitch(lambda kp_s, kp_d: kp_d)
+        self.ms.setup(N_d=-1, use_d_keys=kw["use_d_keys"], relative_d=kw["relative_d"], drive_eye=kw["drive_eye"], delta_eye_arr=kw["delta_eye_arr"],
+                      delta_eye_open_n=kw["delta_eye_open_n"], fade_out_keys=tuple(kw["fade_out_keys"]), fade_type=kw["fade_type"],
+                      flag_stitching=kw["flag_stitching"], is_image_flag=True, x_s_info=info["x_s_info_lst"][0], d0=None, ch_info=kw["ch_info"],
+                      overall_ctrl_info=dict(kw["overall_ctrl_info"]))
+        self.raw = np.zeros((0, 265), np.float32)   # the planned motion of the pictures from `zero` on
+        self.zero = 0
+        self.rest = None
+
+    def begin(self, feat, s):
+        """feat: the audio network's answer for these 80 pictures (80 x 1024)."""
+        i = s - self.zero
+        if i > len(self.raw):   # late: the last picture was held
+            self.raw = np.concatenate([self.raw, np.repeat(self.raw[-1:], i - len(self.raw), 0)])
+        self.s = s
+        if i > 0:
+            self.a2m.clip_idx = 1
+            self.a2m._update_kp_cond(self.raw[None], i)
+        cond = self.ch(np.asarray(feat.to_py(), np.float32).reshape(80, -1), 0)
+        return feeds(kp_cond=np.asarray(self.a2m.kp_cond, np.float32), aud_cond=cond[None].astype(np.float32))
+
+    def accept(self, motion, e, voice):
+        """voice: per picture, 1 while it speaks, less while it is silent (as the makers' vad_alpha, but for the lips only, so that it still blinks)."""
+        voice = np.asarray(voice.to_py(), np.float32)
+        new = np.asarray(motion.to_py(), np.float32).reshape(80, 265).copy()
+        i = self.s - self.zero
+        n = min(self.FUSE, len(self.raw) - i)
+        if n > 0:
+            w = (np.arange(n, dtype=np.float32) / n)[:, None]
+            new[:n] = self.raw[i:i + n] * (1 - w) + new[:n] * w
+        self.raw = np.concatenate([self.raw[:i], new])[None]
+        self.raw = self.a2m._smo(self.raw, i, self.raw.shape[1])[0][:e - self.zero]
+        x = self.a.info["x_s_info_lst"][0]
+        self.ms.idx = self.s
+        plan = self.a2m.cvt_fmt(self.raw[None, i:])
+        if self.rest is None:
+            self.rest = plan[0]["exp"].copy()
+        for m, v in zip(plan, voice):
+            m["exp"] = np.where(self.LIPS, self.rest + v * (m["exp"] - self.rest), m["exp"])
+        kp = [self.ms(x, m) for m in plan]
+        if i > 300:   # nobody looks back that far
+            self.raw, self.zero = self.raw[i - 50:], self.zero + i - 50
+        return to_js({"n": len(kp), "from": self.s, "kp_s": to_js(np.concatenate([k[0] for k in kp]).astype(np.float32).ravel()),
+                      "kp_d": to_js(np.concatenate([k[1] for k in kp]).astype(np.float32).ravel())}, dict_converter=js.Object.fromEntries)
