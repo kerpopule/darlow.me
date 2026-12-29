@@ -75,4 +75,4 @@ Changes made for darlow.me/avatar
 ---------------------------------
 Motion: the original Ditto motion network (8 bit weights, ten steps) in place of the one-step student. Drawing: the full LivePortrait
 renderer with 8 bit weights, calculated by a WebGPU program written for that page; the pruned one on slow devices. photo_avatar.py plans
-the motion live, and keeps the lips at rest while nothing is said.
+the motion live, and keeps the lips at rest while nothing is said. Head movement 1.6 and automatic gestures are switched on.
