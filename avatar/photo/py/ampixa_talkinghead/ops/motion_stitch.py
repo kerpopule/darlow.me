@@ -445,7 +445,7 @@ class MotionStitch:
             for k in ("pitch", "yaw", "roll"):
                 d = x_d_info[k] if np.size(x_d_info[k]) == 1 else bin66_to_degree(x_d_info[k])
                 s0 = x_s_info[k] if np.size(x_s_info[k]) == 1 else bin66_to_degree(x_s_info[k])
-                x_d_info[k] = s0 + g * (d - s0)
+                x_d_info[k] = s0 + (g[k] if isinstance(g, dict) else g) * (d - s0)  # changed: one value for each axis is possible
         x_d_info = ctrl_motion(x_d_info, **kwargs)
 
         if self.fade_type == "d0" and self.fade_dst is None:

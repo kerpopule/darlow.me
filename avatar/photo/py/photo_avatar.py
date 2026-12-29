@@ -72,14 +72,14 @@ from pyodide.ffi import to_js  # noqa: E402
 
 from ampixa_talkinghead._compositor import PutBack  # noqa: E402
 from ampixa_talkinghead.detector import FaceLandmarks  # noqa: E402
-from ampixa_talkinghead.gestures import auto_gestures, gesture_offsets  # noqa: E402
+from acting import Acting  # noqa: E402
 from ampixa_talkinghead.ops.audio2motion import Audio2Motion  # noqa: E402
 from ampixa_talkinghead.ops.condition_handler import ConditionHandler  # noqa: E402
 from ampixa_talkinghead.ops.crop import crop_image  # noqa: E402
 from ampixa_talkinghead.ops.eye_info import EyeAttrUtilsByMP  # noqa: E402
 from ampixa_talkinghead.ops.motion_stitch import MotionStitch  # noqa: E402
 
-HEAD = 1.6  # the makers' dial for head movement: with it and their gestures the head moves as much as in a filmed talk
+HEAD = {"pitch": 1.6, "yaw": 2.4, "roll": 1.9}  # the makers' dial for head movement
 EMOTIONS = ("angry", "disgust", "fear", "happy", "neutral", "sad", "surprise", "contempt")  # as avatar.py
 FPS, SR, HOP25 = 25, 16000, 640  # as avatar.py / nets/hubert_student.py
 
@@ -247,6 +247,10 @@ class WebAvatar:
         kw = self.kw
         ch = ConditionHandler(use_emo=True, use_sc=True, use_eye_open=True, use_eye_ball=True, seq_frames=80)
         ch.setup(self.info, emo, eye_f0_mode=kw["eye_f0_mode"], ch_info=kw["ch_info"])
+        self.acts = Acting(1)
+        self.gest = self.acts.choose(self.wav, 0, 0, self.n + 80)
+        ch.eye_open_lst = self.acts.eyes(ch.eye_open_lst[0], 0, self.n + 80)
+        ch.num_eye_open, ch.eye_open_seq = len(ch.eye_open_lst), None
         self.net = _Motion()
         a2m = Audio2Motion(self.net)
         a2m.setup(ch.x_s_info_0, overlap_v2=kw["overlap_v2"], fix_kp_cond=kw["fix_kp_cond"],
@@ -282,23 +286,19 @@ class WebAvatar:
         np.random.seed(seed)
         self._motion_start(feat, _emotion(emotion, self.kw["emo"]))
 
-    def plan(self, head_motion=HEAD, gestures="auto"):
+    def plan(self, head_motion=HEAD):
         """Returns {"n", "kp_s", "kp_d"} (kp: n x 21 x 3 float32, flattened for JS), before stitching."""
         n, motion, kw, info = self.n, self.motion, self.kw, self.info
         ctrl = dict(kw["overall_ctrl_info"])
-        if head_motion != 1.0:
-            ctrl["pose_gain"] = float(head_motion)
+        ctrl["pose_gain"] = head_motion
         ms = MotionStitch(lambda kp_s, kp_d: kp_d)  # stitching is the last step and runs in JS on the result
         ms.setup(N_d=kw["N_d"], use_d_keys=kw["use_d_keys"], relative_d=kw["relative_d"], drive_eye=kw["drive_eye"],
-                 delta_eye_arr=kw["delta_eye_arr"], delta_eye_open_n=kw["delta_eye_open_n"],
+                 delta_eye_arr=None,  # the network moves the eyes itself, blinks too (see acting.py)
                  fade_out_keys=tuple(kw["fade_out_keys"]), fade_type=kw["fade_type"], flag_stitching=kw["flag_stitching"],
                  is_image_flag=True, x_s_info=info["x_s_info_lst"][0], d0=None, ch_info=kw["ch_info"],
                  overall_ctrl_info=ctrl)
         ms.set_Nd(n)
-        if gestures == "auto":
-            gestures = auto_gestures(self.wav, 1.0, seed=1)
-        gest = gesture_offsets(list(gestures or []), len(motion))
-        kp = [ms(info["x_s_info_lst"][0], motion[i], **gest[i]) for i in range(len(motion))]
+        kp = [ms(info["x_s_info_lst"][0], motion[i], **self.gest[i]) for i in range(len(motion))]
         kp_s = np.concatenate([k[0] for k in kp]).astype(np.float32)
         kp_d = np.concatenate([k[1] for k in kp]).astype(np.float32)
         return to_js({"n": len(motion), "kp_s": to_js(kp_s.ravel()), "kp_d": to_js(kp_d.ravel())},
@@ -324,28 +324,18 @@ class Live:
         self.a2m.setup(self.ch.x_s_info_0, overlap_v2=self.FUSE, fix_kp_cond=kw["fix_kp_cond"], fix_kp_cond_dim=kw["fix_kp_cond_dim"],
                        sampling_timesteps=10, online_mode=False, v_min_max_for_clip=kw["v_min_max_for_clip"], smo_k_d=kw["smo_k_d"])
         self.ms = MotionStitch(lambda kp_s, kp_d: kp_d)
-        self.ms.setup(N_d=-1, use_d_keys=kw["use_d_keys"], relative_d=kw["relative_d"], drive_eye=kw["drive_eye"], delta_eye_arr=kw["delta_eye_arr"],
-                      delta_eye_open_n=kw["delta_eye_open_n"], fade_out_keys=tuple(kw["fade_out_keys"]), fade_type=kw["fade_type"],
+        self.ms.setup(N_d=-1, use_d_keys=kw["use_d_keys"], relative_d=kw["relative_d"], drive_eye=kw["drive_eye"], delta_eye_arr=None,
+                      fade_out_keys=tuple(kw["fade_out_keys"]), fade_type=kw["fade_type"],
                       flag_stitching=kw["flag_stitching"], is_image_flag=True, x_s_info=info["x_s_info_lst"][0], d0=None, ch_info=kw["ch_info"],
                       overall_ctrl_info=dict(kw["overall_ctrl_info"], pose_gain=HEAD))
-        self.gest = []   # the makers' gestures: picture where each begins, and what it is
+        self.acts = Acting(random.randrange(10 ** 6))
         self.raw = np.zeros((0, 265), np.float32)   # the planned motion of the pictures from `zero` on
         self.zero = 0
         self.rest = None
+        self.shown = None
 
-    def _gestures(self, said, at, n):
-        """Gestures that have begun go on; later ones are chosen again now that more of the speech is known."""
-        self.gest = [(f, g) for f, g in self.gest if self.s - 60 < f < self.s]
-        said = np.asarray(said.to_py(), np.float32)
-        if len(said) > SR // 2:
-            for g in auto_gestures(said, 1.0, seed=1):
-                f = at + int(round(g["t"] * FPS))
-                if f >= self.s and all(abs(f - q) >= 30 for q, _ in self.gest):
-                    self.gest.append((f, g))
-        return gesture_offsets([dict(g, t=(f - self.s) / FPS) for f, g in self.gest], n)
-
-    def begin(self, feat, s):
-        """feat: the audio network's answer for these 80 pictures (80 x 1024)."""
+    def begin(self, feat, s, said, at):
+        """feat: the audio network's answer for these 80 pictures (80 x 1024). said: what is being said, from its beginning, picture `at`."""
         i = s - self.zero
         if i > len(self.raw):   # late: the last picture was held
             self.raw = np.concatenate([self.raw, np.repeat(self.raw[-1:], i - len(self.raw), 0)])
@@ -353,10 +343,12 @@ class Live:
         if i > 0:
             self.a2m.clip_idx = 1
             self.a2m._update_kp_cond(self.raw[None], i)
+        self.gest = self.acts.choose(np.asarray(said.to_py(), np.float32), at, s, 80)
+        self.ch.eye_open_seq = self.acts.eyes(self.ch.eye_open_lst[0], s, 80)
         cond = self.ch(np.asarray(feat.to_py(), np.float32).reshape(80, -1), 0)
         return feeds(kp_cond=np.asarray(self.a2m.kp_cond, np.float32), aud_cond=cond[None].astype(np.float32))
 
-    def accept(self, motion, e, voice, said, at):
+    def accept(self, motion, e, voice):
         """voice: per picture, 1 while it speaks, less while it is silent (as the makers' vad_alpha, but for the lips only, so that it still blinks)."""
         voice = np.asarray(voice.to_py(), np.float32)
         new = np.asarray(motion.to_py(), np.float32).reshape(80, 265).copy()
@@ -374,8 +366,16 @@ class Live:
             self.rest = plan[0]["exp"].copy()
         for m, v in zip(plan, voice):
             m["exp"] = np.where(self.LIPS, self.rest + v * (m["exp"] - self.rest), m["exp"])
-        kp = [self.ms(x, m, **g) for m, g in zip(plan, self._gestures(said, at, len(plan)))]
+        kp = [self.ms(x, m, **g) for m, g in zip(plan, self.gest)]
+        kp_d = np.concatenate([k[1] for k in kp]).astype(np.float32)
+        if self.shown is not None:   # planned too late to join smoothly: what is on the screen glides over instead of jumping
+            f, old = self.shown
+            off = old[min(max(self.s - 1 - f, 0), len(old) - 1)] - kp_d[0]
+            if np.linalg.norm(off) > 0.12:
+                w = 0.5 + 0.5 * np.cos(np.pi * np.minimum(np.arange(len(kp_d)) / 12, 1))
+                kp_d = (kp_d + w[:, None, None] * off).astype(np.float32)
+        self.shown = self.s, kp_d
         if i > 300:   # nobody looks back that far
             self.raw, self.zero = self.raw[i - 50:], self.zero + i - 50
         return to_js({"n": len(kp), "from": self.s, "kp_s": to_js(np.concatenate([k[0] for k in kp]).astype(np.float32).ravel()),
-                      "kp_d": to_js(np.concatenate([k[1] for k in kp]).astype(np.float32).ravel())}, dict_converter=js.Object.fromEntries)
+                      "kp_d": to_js(kp_d.ravel())}, dict_converter=js.Object.fromEntries)
