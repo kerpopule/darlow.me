@@ -76,3 +76,6 @@ Changes made for darlow.me/avatar
 Motion: the original Ditto motion network (8 bit weights, ten steps) in place of the one-step student. Drawing: the full LivePortrait
 renderer with 8 bit weights, calculated by a WebGPU program written for that page; the pruned one on slow devices. photo_avatar.py plans
 the motion live, and keeps the lips at rest while nothing is said. The head movement dial takes one value for each axis, the gestures and the moments of the blinks are chosen in acting.py, and the network moves the eyelids itself.
+Eyes and eyebrows: acting.py uses LivePortrait's own controls for the gaze and the eyebrows (update_delta_new_eyeball_direction and
+update_delta_new_eyebrow, MIT, notice above); in motion_stitch.py the eyes make up for more of the head movement. Teeth: if the mouth is
+closed in the photo, the network draws one picture with an open mouth first, and all pictures are drawn from that one.

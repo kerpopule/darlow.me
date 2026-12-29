@@ -1,5 +1,6 @@
-"""When the head turns, tilts and nods, and when the eyes blink. Only the choice is made here: the movements are the inputs
-of the makers' own controls (gesture_offsets, and the eye opening the motion network listens to)."""
+"""When the head turns, tilts and nods, when the eyes blink or look aside, and when the eyebrows rise. Only the choice is
+made here: the movements are the inputs of the makers' own controls (gesture_offsets, the eye opening the motion network
+listens to, and LivePortrait's controls for the gaze and the eyebrows, live_portrait_wrapper.py, MIT)."""
 import random
 
 import numpy as np
@@ -11,12 +12,41 @@ SOFT = (0.62, 0.12, 0.0, 0.1, 0.38, 0.66, 0.85, 0.95)                      # how
 SLOW = (0.8, 0.4, 0.08, 0.0, 0.0, 0.04, 0.2, 0.42, 0.65, 0.82, 0.94)       # on purpose, with a stressed word
 
 
+def brow(e):
+    """LivePortrait's update_delta_new_eyebrow: up (above 0) or together (below 0), 21 x 3."""
+    d = np.zeros((21, 3), np.float32)
+    if e > 0:
+        d[1, 1], d[2, 1] = e * 0.001, -e * 0.001
+    else:
+        d[1, 0], d[2, 0], d[1, 1], d[2, 1] = -e * 0.001, e * 0.001, e * 0.0003, -e * 0.0003
+    return d
+
+
+def gaze(x, y):
+    """LivePortrait's update_delta_new_eyeball_direction, 21 x 3."""
+    d = np.zeros((21, 3), np.float32)
+    d[11, 0], d[15, 0] = (x * 0.0007, x * 0.001) if x > 0 else (x * 0.001, x * 0.0007)
+    b = -y / 2
+    d[11, 1], d[13, 1], d[15, 1], d[16, 1] = -(y + b) * 0.001, b * 0.0003, -(y + b) * 0.001, b * 0.0003
+    return d
+
+
+def bump(k, up, hold, down):
+    """0 to 1 and back, softly; k: pictures since it began."""
+    if k < 0 or k > up + hold + down:
+        return 0.0
+    w = k / up if k < up else 1.0 if k <= up + hold else (up + hold + down - k) / down
+    return w * w * (3 - 2 * w)
+
+
 class Acting:
     """Pictures are counted from the start of the talk. What has begun is never changed."""
 
     def __init__(self, seed=1):
         self.r = random.Random(seed)
         self.moves, self.blinks = [], []       # (picture, gesture) and (picture, shape, how far it closes)
+        self.looks, self.brows, self.rests = [], [], [(-99, 0.0, 0.0)]   # (picture, pictures, x, y); (picture, up, hold, down, how much, for a word); (picture, x, y)
+        self.look, self.lift, self.talking = self.r.randint(60, 110), self.r.randint(40, 90), False
         self.turn, self.blink, self.side, self.strong = 4, self.r.randint(25, 60), self.r.choice((-1, 1)), -200
 
     def _move(self, f, kind, dur, amp):
@@ -47,6 +77,7 @@ class Acting:
             if all(abs(f - b[0]) > 28 for b in self.blinks):
                 self._shut(s, f, SOFT, r.uniform(0.36, 0.52))
             self.blink = f + (12 if r.random() < 0.08 else int(min(160, max(40, r.lognormvariate(4.4, 0.4)))))
+        self._face(s, n, talking)
         if len(said) > SR // 2:
             for g in auto_gestures(said, 1.0, seed=1):
                 f = at + int(round(g["t"] * FPS))
@@ -58,8 +89,54 @@ class Acting:
                     g.update(strong=True, amp=g["amp"] * 1.5, dur=g["dur"] * 1.25)
                     self.moves.append((max(s, f - 3), {"type": "tilt", "dur": 1.2, "amp": 3.0 * (1 if f % 2 else -1), "word": True}))
                     self._shut(s, f + 1, SLOW, 0.3)
+                if g["type"] == "nod" and (g.get("strong") or r.random() < 0.6):
+                    self.brows.append((max(s, f - 3), 4, 5, 11, 20 if g.get("strong") else r.uniform(9, 15), True))
                 self.moves.append((f, g))
-        return gesture_offsets([dict(g, t=(f - s) / FPS) for f, g in self.moves], n)
+        out = gesture_offsets([dict(g, t=(f - s) / FPS) for f, g in self.moves], n)
+        for k, o in enumerate(out):
+            o["delta_exp"] = self._at(s + k).reshape(1, 63)
+        return out
+
+    def _face(self, s, n, talking):
+        """The eyes stay with the viewer; now and then they go aside for a moment, more while it speaks. Eyebrows likewise."""
+        r = self.r
+        self.looks = [q for q in self.looks if q[0] > s - 80]
+        self.brows = [q for q in self.brows if q[0] > s - 80 and (q[0] < s or not q[5])]
+        if talking != self.talking:            # looks at the viewer first
+            self.talking = talking
+            self.look, self.lift = s + r.randint(30, 60), s + r.randint(2, 8)
+            self.looks, self.brows = [q for q in self.looks if q[0] < s], [q for q in self.brows if q[0] < s]
+        while self.look < s + n:
+            f, side, far = max(self.look, s), r.choice((-1, 1)), r.uniform(7, 11)
+            dur = int(r.uniform(9, 22))
+            self.looks.append((f, dur, -side * far, r.choice((-5, 0, 0, 4))))   # x is against the turn of the head
+            if r.random() < 0.65:
+                self._move(max(s, f - 1), "look_right" if side > 0 else "look_left", dur / FPS + 0.7, r.uniform(2.5, 4.5))
+            if r.random() < 0.4:
+                self._shut(s, f, SOFT, r.uniform(0.38, 0.5))
+            self.look = f + dur + int(FPS * (r.uniform(2.6, 5.5) if talking else r.uniform(5, 10)))
+        while self.lift < s + n:
+            f = max(self.lift, s)
+            e = -r.uniform(3, 7) if talking and r.random() < 0.2 else r.uniform(7, 14) * (1 if talking else 0.7)
+            self.brows.append((f, r.randint(5, 8), r.randint(4, 22), r.randint(10, 16), e, False))
+            self.lift = f + int(FPS * (r.uniform(2.0, 4.5) if talking else r.uniform(5, 9)))
+        while self.rests[-1][0] < s + n:       # eyes are never quite still
+            self.rests.append((max(self.rests[-1][0], s - 1) + r.randint(14, 48), r.uniform(-1.1, 1.1), r.uniform(-0.8, 0.8)))
+        self.rests = [q for i, q in enumerate(self.rests) if i > len(self.rests) - 12]
+
+    def _at(self, f):
+        x = y = 0.0
+        for a, u, v in self.rests:
+            if a <= f:
+                x, y = u, v
+        for a, dur, u, v in self.looks:        # eyes jump: there in three pictures
+            w = bump(f - a, 3, dur, 3)
+            x, y = x * (1 - w) + u * w, y * (1 - w) + v * w
+        e = 0.0
+        for a, up, hold, down, much, _ in self.brows:
+            q = much * bump(f - a, up, hold, down)
+            e = max(e, q) if q > 0 else e + q
+        return gaze(x, y) + brow(e)
 
     def eyes(self, open_, s, n):
         """The eye opening the network is asked for: n x 2, from the opening in the photo."""

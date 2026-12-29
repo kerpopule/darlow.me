@@ -185,8 +185,8 @@ def _eye_delta(exp, dx=0, dy=0):
     return exp
 
 def _fix_gaze(pose_s, x_d_info):
-    x_ratio = 0.26
-    y_ratio = 0.28
+    x_ratio = 0.6  # changed, was 0.26: the head turns further here, and the eyes stay with the viewer
+    y_ratio = 0.5  # changed, was 0.28
     
     yaw_s, pitch_s = pose_s
     yaw_d = bin66_to_degree(x_d_info['yaw']).item()

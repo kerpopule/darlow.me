@@ -77,10 +77,12 @@ from ampixa_talkinghead.ops.audio2motion import Audio2Motion  # noqa: E402
 from ampixa_talkinghead.ops.condition_handler import ConditionHandler  # noqa: E402
 from ampixa_talkinghead.ops.crop import crop_image  # noqa: E402
 from ampixa_talkinghead.ops.eye_info import EyeAttrUtilsByMP  # noqa: E402
-from ampixa_talkinghead.ops.motion_stitch import MotionStitch  # noqa: E402
+from ampixa_talkinghead.ops.motion_stitch import MotionStitch, transform_keypoint  # noqa: E402
 
 HEAD = {"pitch": 1.6, "yaw": 2.4, "roll": 1.9}  # the makers' dial for head movement
 EMOTIONS = ("angry", "disgust", "fear", "happy", "neutral", "sad", "surprise", "contempt")  # as avatar.py
+# How the lips of a wide open mouth differ from closed ones (one picture of the makers' motion network, lips only).
+TEETH = {6: (0.00060, 0.00060, 0.00000), 12: (0.00001, 0.00028, 0.00004), 14: (0.00068, 0.00318, -0.00002), 17: (0.00156, -0.00087, 0.00201), 19: (-0.00107, 0.04474, 0.01057), 20: (-0.00039, -0.01123, -0.00452)}
 FPS, SR, HOP25 = 25, 16000, 640  # as avatar.py / nets/hubert_student.py
 
 
@@ -167,6 +169,13 @@ def _emotion(e, default):
     raise ValueError(f"emotion must be None or one of {EMOTIONS}, not {e!r}")
 
 
+def steady(plan, rest):
+    """The sideways eye movement the network adds by itself is mostly drift; where to look is chosen in acting.py."""
+    for m in plan:
+        m["exp"][0, [33, 45]] = rest[0, [33, 45]] + 0.35 * (m["exp"][0, [33, 45]] - rest[0, [33, 45]])
+    return plan
+
+
 class WebAvatar:
     """WebAvatar(img_rgb, kw) registers the photo (the appearance features stay in JS); plan(wav) returns the per-frame
     keypoints for the JS render loop."""
@@ -199,6 +208,8 @@ class WebAvatar:
         rgb256 = cv2.resize(img_crop, (256, 256), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
         x = rgb256.transpose(2, 0, 1)[None].copy()
         self.x, self.half = x, (crop, eyes, img)
+        d = lambda a, b: float(np.linalg.norm(mesh[a, :2] - mesh[b, :2]))
+        self.gap = d(13, 14) / max(d(61, 291), 1e-6)   # how open the mouth is in the photo
 
     def face(self):
         return feeds(img256=self.x)
@@ -210,6 +221,18 @@ class WebAvatar:
         kp["exp"], kp["kp"] = kp["exp"].reshape(1, -1), kp["kp"].reshape(1, -1)
         self.info = {"x_s_info_lst": [kp], "M_c2o_lst": [crop["M_c2o"]], "eye_open_lst": [eyes[0]], "eye_ball_lst": [eyes[1]],
                 "sc": kp["kp"].flatten(), "is_image_flag": True, "img_rgb_lst": [img]}
+
+    def teeth(self):
+        """The control points of the photo, and those with the mouth open; None if the photo shows teeth itself."""
+        if self.gap > 0.07:
+            return None
+        x = dict(self.info["x_s_info_lst"][0])
+        kp_s = transform_keypoint(x)
+        d = np.zeros((21, 3), np.float32)
+        for i, v in TEETH.items():
+            d[i] = v
+        x["exp"] = x["exp"] + d.reshape(1, -1)
+        return to_js({"kp_s": to_js(kp_s.astype(np.float32).ravel()), "kp_t": to_js(transform_keypoint(x).astype(np.float32).ravel())}, dict_converter=js.Object.fromEntries)
 
     def image(self):
         """The (possibly resized) photo the render composites onto, as (uint8 bytes, width, height)."""
@@ -288,7 +311,7 @@ class WebAvatar:
 
     def plan(self, head_motion=HEAD):
         """Returns {"n", "kp_s", "kp_d"} (kp: n x 21 x 3 float32, flattened for JS), before stitching."""
-        n, motion, kw, info = self.n, self.motion, self.kw, self.info
+        n, motion, kw, info = self.n, steady(self.motion, self.motion[0]["exp"].copy()), self.kw, self.info
         ctrl = dict(kw["overall_ctrl_info"])
         ctrl["pose_gain"] = head_motion
         ms = MotionStitch(lambda kp_s, kp_d: kp_d)  # stitching is the last step and runs in JS on the result
@@ -364,6 +387,7 @@ class Live:
         plan = self.a2m.cvt_fmt(self.raw[None, i:])
         if self.rest is None:
             self.rest = plan[0]["exp"].copy()
+        steady(plan, self.rest)
         for m, v in zip(plan, voice):
             m["exp"] = np.where(self.LIPS, self.rest + v * (m["exp"] - self.rest), m["exp"])
         kp = [self.ms(x, m, **g) for m, g in zip(plan, self.gest)]
