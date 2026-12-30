@@ -258,7 +258,7 @@ h1{ margin: 0; font-size: clamp(32px, 7.5vw, 40px); line-height: 1.05; font-weig
 }
 .card:active{ transform: scale(.985); transition-duration: .15s; }
 
-.featured .card{ grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: start; min-height: 150px; padding: 18px; row-gap: 14px; }
+.featured .card{ height: 100%; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: start; min-height: 150px; padding: 18px; row-gap: 14px; }
 .featured .card .logo{ width: 60px; height: 60px; border-radius: 16px; }
 .featured .card .go{ position: absolute; top: 16px; right: 16px; }
 .featured .card .txt{ grid-column: 1 / -1; }
@@ -391,47 +391,92 @@ footer{ margin-top: 34px; text-align: center; font-size: 13px; color: var(--ink-
             <span class="logo"><img src="/assets/icons/autoedu.webp" width="60" height="60" alt="" loading="lazy"></span>
             <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
             <span class="txt"><span class="name">AutoEDU.ai <span class="tag role">Founder</span></span>
-            <span class="desc">Practical AI workshops, meetups, team training and consulting on the Emerald Coast.</span></span></a></li>
+            <span class="desc">Join a free AI meetup in Gulf Breeze or bring a hands-on workshop to your team.</span></span></a></li>
           <li class="rise" style="--i:4"><a class="card glass" data-lens href="https://source4ai.com" target="_blank" rel="noopener">
             <span class="logo"><img src="/assets/icons/source4ai.webp" width="60" height="60" alt="" loading="lazy"></span>
             <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span>
             <span class="txt"><span class="name">Source4AI <span class="tag role">CEO &amp; Co-founder</span></span>
-            <span class="desc">AI coworker systems and configured local AI workstations for businesses.</span></span></a></li>
+            <span class="desc">Manage customer conversations with Agency, hosted or on your own hardware.</span></span></a></li>
         </ul>
       </section>
 
       <section aria-labelledby="h-build">
-        <h2 class="section-title rise" style="--i:5" id="h-build">Things I'm building</h2>
+        <h2 class="section-title" id="h-build">AI &amp; everyday tools</h2>
         <ul class="stack">
           <li class="rise" style="--i:6"><a class="card glass" data-lens href="https://co-agent.us" target="_blank" rel="noopener">
             <span class="logo"><img src="/assets/icons/coagent.webp" width="56" height="56" alt="" loading="lazy"></span>
             <span class="txt"><span class="name">Co-Agent <span class="tag">Mac · Windows</span></span>
-            <span class="desc">Your AI coworker — voice, screen guidance, live transcribe and workflow recording.</span></span>
+            <span class="desc">Talk to AI agents in a shared room and get on-screen guidance. The iPhone app is in private beta.</span></span>
             <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
-          <li class="rise" style="--i:7"><a class="card glass" data-lens href="https://vibexstudio.com" target="_blank" rel="noopener">
-            <span class="logo"><svg aria-hidden="true"><use href="#i-vibex"/></svg></span>
-            <span class="txt"><span class="name">VibeXStudio <span class="tag">Open source</span></span>
-            <span class="desc">A local-first studio for building real apps and making media with your own AI.</span></span>
+          <li class="rise" style="--i:8"><a class="card glass" data-lens href="https://www.storagesaver.app" target="_blank" rel="noopener">
+            <span class="logo" aria-hidden="true" style="display:grid;place-items:center;color:#cbff65;font-size:36px">▦</span>
+            <span class="txt"><span class="name">Storage Saver <span class="tag">Mac beta</span></span>
+            <span class="desc">See which files are growing and what’s taking up space before you delete anything.</span></span>
+            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
+          <li class="rise" style="--i:8"><a class="card glass" data-lens href="https://mycloudphotos.app" target="_blank" rel="noopener">
+            <span class="logo"><img src="/assets/icons/mycloud.png" width="56" height="56" alt="" loading="lazy"></span>
+            <span class="txt"><span class="name">MyCloud Photos <span class="tag">Mac · iPhone</span></span>
+            <span class="desc">Copy original photos and videos from iCloud to drives you own.</span></span>
             <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
           <li class="rise" style="--i:8"><a class="card glass" data-lens href="https://mealreels.com" target="_blank" rel="noopener">
             <span class="logo"><img src="/assets/icons/mealreels.webp" width="56" height="56" alt="" loading="lazy"></span>
             <span class="txt"><span class="name">MealReels <span class="tag">iPhone</span></span>
             <span class="desc">Turn recipe videos and links into recipes, meal plans and shopping lists.</span></span>
             <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
+          <li><a class="card glass" data-lens href="https://travalert.app/" target="_blank" rel="noopener">
+            <span class="logo"><img src="/assets/icons/travalert.png" width="56" height="56" alt="" loading="lazy"></span>
+            <span class="txt"><span class="name">TravAlert</span><span class="desc">Track fares from your home airports to the places on your list.</span></span>
+            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
           <li class="rise" style="--i:9"><a class="card glass" data-lens href="https://mycardchat.com" target="_blank" rel="noopener">
             <span class="logo"><img src="/assets/icons/mycardchat.webp" width="56" height="56" alt="" loading="lazy"></span>
             <span class="txt"><span class="name">MyCardChat <span class="tag">Web app</span></span>
-            <span class="desc">A living business card that keeps the conversation going after you meet.</span></span>
+            <span class="desc">Share a digital business card and pick up the conversation after you meet.</span></span>
             <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
-          <li class="rise" style="--i:10"><a class="card glass" data-lens href="https://repthis.app" target="_blank" rel="noopener">
-            <span class="logo"><img src="/assets/icons/repthis.webp" width="56" height="56" alt="" loading="lazy"></span>
-            <span class="txt"><span class="name">RepThis <span class="tag">Public test</span></span>
-            <span class="desc">Understand the bill, ask a question, stamp your position. Privacy-first civics.</span></span>
+        </ul>
+      </section>
+
+      <section aria-labelledby="h-learn">
+        <h2 class="section-title" id="h-learn">Learning, play &amp; community</h2>
+        <ul class="stack">
+          <li><a class="card glass" data-lens href="https://storycreator.app/" target="_blank" rel="noopener">
+            <span class="logo"><img src="/assets/icons/storycreator.png" width="56" height="56" alt="" loading="lazy"></span>
+            <span class="txt"><span class="name">StoryCreator</span><span class="desc">Kids design a hero, read a chapter and use evidence from the story to unlock a short film.</span></span>
+            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
+          <li class="rise" style="--i:8"><a class="card glass" data-lens href="https://vibex.games" target="_blank" rel="noopener">
+            <span class="logo" aria-hidden="true" style="display:grid;place-items:center;color:white;font:bold 32px system-ui">v.</span>
+            <span class="txt"><span class="name">VibeX Games <span class="tag">Arcade</span></span>
+            <span class="desc">Race a mountain pass or crack a vault. Play in your browser on a phone or computer.</span></span>
             <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
           <li class="rise" style="--i:11"><a class="card glass" data-lens href="https://autoedu.org" target="_blank" rel="noopener">
             <span class="logo"><svg aria-hidden="true"><use href="#i-found"/></svg></span>
             <span class="txt"><span class="name">AutoEDU Foundation <span class="tag">Community</span></span>
-            <span class="desc">Helping communities build practical agency in the age of AI.</span></span>
+            <span class="desc">Learn to build and supervise a team of AI agents for work in your community.</span></span>
+            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
+          <li class="rise" style="--i:10"><a class="card glass" data-lens href="https://repthis.app" target="_blank" rel="noopener">
+            <span class="logo"><img src="/assets/icons/repthis.webp" width="56" height="56" alt="" loading="lazy"></span>
+            <span class="txt"><span class="name">RepThis <span class="tag">Public test</span></span>
+            <span class="desc">Read a bill in plain English, check the sources and record where you stand.</span></span>
+            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="h-places">
+        <h2 class="section-title" id="h-places">Places on the Emerald Coast</h2>
+        <ul class="stack">
+          <li><a class="card glass" data-lens href="https://navarrecenter.com/" target="_blank" rel="noopener">
+            <span class="logo"><img src="/assets/icons/navarre.png" width="56" height="56" alt="" loading="lazy"></span>
+            <span class="txt"><span class="name">Navarre Town Center <span class="tag">Proposal</span></span>
+            <span class="desc">Explore the proposed Prado town center and share what you’d like to see in Navarre.</span></span>
+            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
+          <li class="rise" style="--i:7"><a class="card glass" data-lens href="https://vibexstudio.com" target="_blank" rel="noopener">
+            <span class="logo"><svg aria-hidden="true"><use href="#i-vibex"/></svg></span>
+            <span class="txt"><span class="name">VibeX Studio <span class="tag">Meadows Studio</span></span>
+            <span class="desc">Watch The Meadows take shape, then walk through the storefronts and upstairs offices.</span></span>
+            <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
+          <li class="rise" style="--i:8"><a class="card glass" data-lens href="https://santarosachat.com" target="_blank" rel="noopener">
+            <span class="logo"><img src="/assets/icons/world.png" width="56" height="56" alt="" loading="lazy"></span>
+            <span class="txt"><span class="name">VibeX World <span class="tag">Santa Rosa County</span></span>
+            <span class="desc">Explore the Florida Panhandle on an interactive map, from Pensacola Beach to Navarre.</span></span>
             <span class="go" aria-hidden="true"><svg><use href="#i-arrow"/></svg></span></a></li>
         </ul>
       </section>
@@ -439,8 +484,11 @@ footer{ margin-top: 34px; text-align: center; font-size: 13px; color: var(--ink-
       <section aria-labelledby="h-oss">
         <h2 class="section-title rise" style="--i:12" id="h-oss">Open source</h2>
         <ul class="oss rise" style="--i:13">
-          <li><a class="glass" href="https://github.com/kerpopule/vibexstudio" target="_blank" rel="noopener"><span class="mini"><svg aria-hidden="true"><use href="#i-vibex"/></svg></span>VibeXStudio <small>GitHub</small></a></li>
+          <li><a class="glass" href="https://github.com/kerpopule/vibexstudio" target="_blank" rel="noopener"><span class="mini"><svg aria-hidden="true"><use href="#i-vibex"/></svg></span>VibeXStudio <small>App builder</small></a></li>
           <li><a class="glass" href="https://terminaltunnel.com" target="_blank" rel="noopener"><span class="mini"><img src="/assets/icons/terminaltunnel.webp" alt="" width="30" height="30"></span>Terminal Tunnel <small>Mac</small></a></li>
+          <li><a class="glass" href="https://github.com/kerpopule/media-lab" target="_blank" rel="noopener"><span class="mini"><svg aria-hidden="true"><use href="#i-gh"/></svg></span>Media Lab <small>Video &amp; images</small></a></li>
+          <li><a class="glass" href="https://github.com/kerpopule/shared-project-context" target="_blank" rel="noopener"><span class="mini"><svg aria-hidden="true"><use href="#i-gh"/></svg></span>Shared Project Context <small>MCP</small></a></li>
+          <li><a class="glass" href="https://github.com/kerpopule/sparky-avatar-recipes" target="_blank" rel="noopener"><span class="mini"><svg aria-hidden="true"><use href="#i-gh"/></svg></span>Sparky <small>Avatar recipes</small></a></li>
           <li><a class="glass" href="https://github.com/kerpopule/hermes-jev-skills" target="_blank" rel="noopener"><span class="mini"><svg aria-hidden="true"><use href="#i-gh"/></svg></span>Hermes Jev Skills <small>Agents</small></a></li>
           <li><a class="glass" href="https://github.com/kerpopule" target="_blank" rel="noopener"><span class="mini"><svg aria-hidden="true"><use href="#i-gh"/></svg></span>All projects <small>@kerpopule</small></a></li>
         </ul>
