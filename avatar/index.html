@@ -13,11 +13,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0d14">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="/avatar/assets/index-GL6dnc11.js"></script>
-  <link rel="stylesheet" crossorigin href="/avatar/assets/index-D8bYH-YN.css">
+  <script type="module" crossorigin src="/avatar/assets/index-BVXpsh2S.js"></script>
+  <link rel="stylesheet" crossorigin href="/avatar/assets/index-UZqJthGO.css">
 </head>
 <body>
-<div class="show"><img id="still" src="/avatar/people/mara-big.jpg?v=1230.1045" alt=""><canvas id="stage" role="img" aria-label="The talking person"></canvas><video id="made" playsinline hidden></video><video id="loop" muted loop playsinline aria-hidden="true"></video></div>
+<div class="show"><img id="still" src="/avatar/people/mara-big.jpg?v=1230.1150" alt=""><canvas id="stage" role="img" aria-label="The talking person"></canvas><video id="made" playsinline hidden></video><video id="loop" muted loop playsinline aria-hidden="true"></video></div>
 <header><a href="/" aria-label="Back to darlow.me">‹ darlow.me</a><h1>Make your avatar</h1></header>
 <p id="news" role="status">One moment…</p>
 <main class="sheet">
@@ -45,9 +45,12 @@
   </section>
   <section id="voice" role="tabpanel" aria-labelledby="t-voice" hidden>
     <h2>Give it a voice</h2>
+    <div class="tabs" id="groups" role="radiogroup" aria-label="Kind of voice"></div>
     <div class="chips" id="voices" role="radiogroup" aria-label="Voice"></div>
-    <button class="main wide" id="clone">Copy my own voice</button>
-    <p class="small">Read one short text aloud. The recording stays on this device and is gone when you close the page. The first time, the voice engine loads (75 MB, so better on Wi-Fi).</p>
+    <div class="two"><button id="surprise">🎲 Surprise me</button><button id="mix" aria-controls="mixer" aria-expanded="false">Mix two voices</button></div>
+    <div id="mixer" hidden><select id="mix-a" aria-label="First voice"></select><input type="range" id="mix-much" min="0.1" max="0.9" step="0.05" aria-label="How much of the second voice"><select id="mix-b" aria-label="Second voice"></select></div>
+    <button class="wide" id="clone" style="margin-top:12px">Copy my own voice</button>
+    <p class="small">For your own voice you read one short text aloud. The recording stays on this device and is gone when you close the page. The first time it loads another 75 MB, so better on Wi-Fi.</p>
   </section>
   <section id="talk" role="tabpanel" aria-labelledby="t-talk" hidden>
     <form><textarea id="text" rows="3" maxlength="400" aria-label="What it should say" placeholder="Type what it should say"></textarea><button class="main" id="speak">Speak</button></form>
@@ -57,7 +60,7 @@
     <p class="small"><span id="who"></span> The voice is made by AI. <span class="how"></span></p>
   </section>
   <details class="credits"><summary>How it works</summary>
-    <p>The ready-made people are invented; their lips follow the voice live on your device. The voice is <a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a> by Kyutai, in the browser version by vidalmaxime (both CC BY 4.0). When you talk to it, <a href="https://github.com/moonshine-ai/moonshine">Moonshine</a> (MIT) understands your words on your device, and Gemma 4 by Google, running at Cloudflare, answers. The voice and listening files come from huggingface.co. The lips build on <a href="https://github.com/chengboonrong/gnm-live-face">gnm-live-face</a> (MIT). Your own photo is made to talk by <a href="https://github.com/Ampixa/talkinghead">talkinghead</a> by Ampixa (Apache 2.0, built on Ditto and LivePortrait), with the original motion network of <a href="https://github.com/antgroup/ditto-talkinghead">Ditto</a> (Apache 2.0), on your device; its makers ask that nobody uses it to put words into other people’s mouths. Only use a face or voice that is yours. <a href="/avatar/licences.txt">Licences</a></p>
+    <p>The ready-made people are invented; their lips follow the voice live on your device. The voices are <a href="https://huggingface.co/drmhse/nano-edge-tts-standalone">nano-edge-tts</a> by drmhse with the voices of <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> by hexgrad (both Apache 2.0). Your own voice is copied by <a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a> by Kyutai, in the browser version by vidalmaxime (both CC BY 4.0). When you talk to it, <a href="https://github.com/moonshine-ai/moonshine">Moonshine</a> (MIT) understands your words on your device, and Gemma 4 by Google, running at Cloudflare, answers. The files for your own voice and for listening come from huggingface.co. The lips build on <a href="https://github.com/chengboonrong/gnm-live-face">gnm-live-face</a> (MIT). Your own photo is made to talk by <a href="https://github.com/Ampixa/talkinghead">talkinghead</a> by Ampixa (Apache 2.0, built on Ditto and LivePortrait), with the original motion network of <a href="https://github.com/antgroup/ditto-talkinghead">Ditto</a> (Apache 2.0), on your device; its makers ask that nobody uses it to put words into other people’s mouths. Only use a face or voice that is yours. <a href="/avatar/licences.txt">Licences</a></p>
   </details>
 </main>
 <dialog id="cam" aria-labelledby="cam-say">

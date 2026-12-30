@@ -445,6 +445,9 @@ class Live:
         self.rest = None
         self.shown = None
 
+    def react(self, what, s):
+        self.acts.react(what, s)
+
     def begin(self, feat, s, said, at):
         """feat: the audio network's answer for these 80 pictures (80 x 1024). said: what is being said, from its beginning, picture `at`."""
         i = s - self.zero

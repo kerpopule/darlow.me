@@ -48,12 +48,45 @@ class Acting:
         self.looks, self.brows, self.rests = [], [], [(-99, 0.0, 0.0)]   # (picture, pictures, x, y); (picture, up, hold, down, how much, for a word); (picture, x, y)
         self.look, self.lift, self.talking = self.r.randint(60, 110), self.r.randint(40, 90), False
         self.turn, self.blink, self.side, self.strong = 4, self.r.randint(25, 60), self.r.choice((-1, 1)), -200
+        self.mood, self.nodded = "", -200        # "listen" while the other person speaks, "think" until the answer comes
 
     def _move(self, f, kind, dur, amp):
         self.moves.append((f, {"type": kind, "dur": dur, "amp": amp}))
 
     def _shut(self, s, f, shape, low):
         self.blinks = [b for b in self.blinks if b[0] < s or b[0] + len(b[1]) + 6 < f or b[0] > f + len(shape) + 6] + [(f, shape, low)]
+
+    def react(self, what, s):
+        """The other person: "listen": began to speak, "nod": made a short pause, "think": is done and waits for an answer, "rest": it was nothing.
+        The answer to it begins at picture s; what was only planned for later gives way."""
+        r = self.r
+        if what == "nod":
+            if self.mood == "listen" and s - self.nodded > 38 and r.random() < 0.85:
+                self.nodded = s
+                twice = r.random() < 0.35
+                much, dur = r.uniform(5.0, 7.5), r.uniform(0.6, 0.76)
+                self._move(s + 1, "look_up", dur, -much)      # down and back up again; the makers' "nod" swings the chin up as well
+                if twice:
+                    self._move(s + 1 + round(dur * FPS * 0.8), "look_up", dur * 0.85, -0.6 * much)
+                if r.random() < 0.35:
+                    self._shut(s, s + 3, SOFT, r.uniform(0.38, 0.5))
+                if r.random() < 0.4:
+                    self.brows.append((s + 1, 5, r.randint(5, 10), 12, r.uniform(8, 13), False))
+            return
+        self.mood = what if what in ("listen", "think") else ""
+        self.moves = [m for m in self.moves if m[0] < s]
+        self.looks, self.brows = [q for q in self.looks if q[0] < s], [q for q in self.brows if q[0] < s]
+        self.look, self.lift, self.turn = s + r.randint(90, 170), s + r.randint(60, 120), s + r.randint(25, 50)
+        if what == "listen":                   # turns to them: a slight lean of the head, brows up for a moment
+            self._move(s + 1, "tilt", r.uniform(3.2, 4.6), r.uniform(2.2, 3.4) * r.choice((-1, 1)))
+            self.brows.append((s + 1, 6, r.randint(10, 18), 14, r.uniform(10, 14), False))
+        elif what == "think":                  # looks aside and a little up, then back at them
+            side, dur = r.choice((-1, 1)), r.randint(18, 30)
+            f = max(s + 2, self.nodded + 14)
+            self.looks.append((f, dur, -side * r.uniform(8, 11), r.uniform(4, 7)))
+            self._move(f, "look_right" if side > 0 else "look_left", dur / FPS + 0.9, r.uniform(3.0, 4.5))
+            self.brows.append((f + 2, 7, dur, 12, r.uniform(7, 11), False))
+            self._shut(s, f, SOFT, r.uniform(0.38, 0.5))
 
     def choose(self, said, at, s, n):
         """said: the speech so far (16 kHz), which began at picture `at`. Plans the pictures s to s + n."""
@@ -62,8 +95,10 @@ class Acting:
         self.blinks = [b for b in self.blinks if b[0] > s - 20 and (b[0] < s or b[1] is SOFT)]
         self.strong = max([f for f, g in self.moves if g.get("strong")] + [self.strong if self.strong < s else -200])
         talking = len(said) / SR * FPS + at > s + 5
+        if talking:
+            self.mood = ""
         while self.turn < s + n:               # the head wanders: a turn, often with a lean, before the last one is over
-            f, big = max(self.turn, s), 1.0 if talking else 0.55
+            f, big = max(self.turn, s), 1.0 if talking else 0.3 if self.mood == "listen" else 0.55   # stays with who is speaking
             dur = r.uniform(1.8, 3.4)
             self._move(f, "look_right" if self.side > 0 else "look_left", dur, big * r.uniform(3.0, 6.5))
             if r.random() < 0.7:
@@ -114,7 +149,7 @@ class Acting:
                 self._move(max(s, f - 1), "look_right" if side > 0 else "look_left", dur / FPS + 0.7, r.uniform(2.5, 4.5))
             if r.random() < 0.4:
                 self._shut(s, f, SOFT, r.uniform(0.38, 0.5))
-            self.look = f + dur + int(FPS * (r.uniform(2.6, 5.5) if talking else r.uniform(5, 10)))
+            self.look = f + dur + int(FPS * (r.uniform(2.6, 5.5) if talking else r.uniform(8, 14) if self.mood == "listen" else r.uniform(5, 10)))
         while self.lift < s + n:
             f = max(self.lift, s)
             e = -r.uniform(3, 7) if talking and r.random() < 0.2 else r.uniform(7, 14) * (1 if talking else 0.7)

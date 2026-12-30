@@ -9,11 +9,13 @@ The faces, ready-made and uploaded: a new picture is drawn once with eight expre
 Uploaded photos: stay in the browser and are sent nowhere. Where the small network does not run, the makers' own network draws every picture and
   the result is enlarged with realesr-general-x4v3 of Real-ESRGAN (github.com/xinntao/Real-ESRGAN), unchanged, denoise strength 0.5:
   Copyright (c) 2021, Xintao Wang, BSD 3-Clause License, full text at the end.
-Voice: Pocket TTS "english_18m_refl_2026-10" by Kyutai (github.com/kyutai-labs/pocket-tts), converted to ONNX by vidalmaxime (huggingface.co/maxime/pocket-tts-18m-onnx), loaded from there. Creative Commons Attribution 4.0, creativecommons.org/licenses/by/4.0
+The visitor's own voice: Pocket TTS "english_18m_refl_2026-10" by Kyutai (github.com/kyutai-labs/pocket-tts), converted to ONNX by vidalmaxime (huggingface.co/maxime/pocket-tts-18m-onnx), loaded from there. Creative Commons Attribution 4.0, creativecommons.org/licenses/by/4.0
 Listening: Moonshine base (English) by Useful Sensors / Moonshine AI (github.com/moonshine-ai/moonshine), as ONNX by onnx-community (huggingface.co/onnx-community/moonshine-base-ONNX), loaded from there. MIT licence.
 Answers: Gemma 4 26B by Google (Apache License 2.0), run by Cloudflare Workers AI. Cloudflare does not keep or train on what is said.
   Use of the voice model must be lawful. Not allowed, among other things: imitating or copying a voice without the clear and lawful consent of its owner; deception, such as fake news or fraudulent calls, or passing off made speech as a real recording; and unlawful, harmful, harassing, hateful or privacy-invasive content.
-The ready voices (June, Ruby, Ivy, Max, Theo, Sam): synthetic, made with Kokoro-82M (Apache License 2.0).
+The ready voices: synthetic. Speaking model nano-edge-tts-standalone by drmhse (huggingface.co/drmhse/nano-edge-tts-standalone), voices of Kokoro-82M by hexgrad (huggingface.co/hexgrad/Kokoro-82M),
+  stored here in half precision, word lists and rules of misaki by hexgrad, the rules written anew in JavaScript, letter to sound guesser of g2p_en by Kyubyong Park: all Apache License 2.0,
+  apache.org/licenses/LICENSE-2.0. Tokenizer and tagger from spaCy's en_core_web_sm: Copyright (C) Explosion AI, MIT License. Some voices have other names here than there.
 HeadAudio and lipsync-en (TalkingHead, Mika Suominen), ONNX Runtime Web (Microsoft): MIT License.
 Pronunciations: CMU Pronouncing Dictionary, changed. Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
   Redistribution and use in source and binary forms, with or without modification, are permitted provided that redistributions keep this copyright notice and the following disclaimer.
