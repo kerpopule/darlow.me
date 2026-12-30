@@ -84,6 +84,7 @@ HEAD = {"pitch": 1.6, "yaw": 2.4, "roll": 1.9}  # the makers' dial for head move
 EMOTIONS = ("angry", "disgust", "fear", "happy", "neutral", "sad", "surprise", "contempt")  # as avatar.py
 # How the lips of a wide open mouth differ from closed ones (one picture of the makers' motion network, lips only).
 WARM = 0.5  # LivePortrait's smile, 0 to 1.3; more smears closed lips
+RELAX = -0.022  # a smile with teeth, relaxed for speaking: how near the control points of the lips come when they meet
 OPEN = 0.72  # so far is the mouth opened for the source picture; more, and lips darken, most of all under a beard (outside/srcs2.py)
 TEETH = {6: (0.00060, 0.00060, 0.00000), 12: (0.00001, 0.00028, 0.00004), 14: (0.00068, 0.00318, -0.00002), 17: (0.00156, -0.00087, 0.00201), 19: (-0.00107, 0.04474, 0.01057), 20: (-0.00039, -0.01123, -0.00452)}
 FPS, SR, HOP25 = 25, 16000, 640  # as avatar.py / nets/hubert_student.py
@@ -253,6 +254,21 @@ class WebAvatar:
         self.info = {"x_s_info_lst": [kp], "M_c2o_lst": [crop["M_c2o"]], "eye_open_lst": [eyes[0]], "eye_ball_lst": [eyes[1]],
                 "sc": kp["kp"].flatten(), "is_image_flag": True, "img_rgb_lst": [img]}
 
+    def relax(self):
+        """An open smile in the photo: from here on this person has lips that rest and meet, like everybody else, and the drawing network
+        draws that once. Returns the control points of the photo as it is; None if the mouth is shut already."""
+        if self.gap <= 0.07:
+            return None
+        x = self.info["x_s_info_lst"][0]
+        was, size = transform_keypoint(x).astype(np.float32), float(np.asarray(x["scale"]).reshape(-1)[0])
+        near = lambda k: float(k.reshape(21, 3)[19, 1] - k.reshape(21, 3)[20, 1])
+        shut, slim = np.zeros((2, 63), np.float32)
+        shut[mouth.LIPS], slim[mouth.LIPS] = mouth.MOVE[0], -self.grin * mouth.MOVE[1]
+        x["exp"] = x["exp"] + slim + min(0.0, (RELAX - 0.12 * min(0.4, max(0.0, self.gap - 0.25)) - near(was) - size * near(slim)) / (size * near(shut))) * shut
+        self.gap = self.apart = self.grin = 0.0
+        self.press = 0.035
+        return to_js(was.ravel())
+
     def teeth(self):
         """The control points of the photo, and those with the mouth open; None if the photo shows teeth itself."""
         if self.gap > 0.07:
@@ -275,7 +291,7 @@ class WebAvatar:
         crop, _, img = self.half
         M = np.asarray(crop["M_c2o"], dtype=np.float64)[:2].copy()
         M[:, :2] /= 2
-        big = cv2.warpAffine(img, M, (1024, 1024), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP)
+        big = cv2.warpAffine(img, M, (1024, 1024), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REFLECT_101)  # the photo goes on beyond its edge, or black comes in when the head moves
         key = kp_s.reshape(1, 21, 3) + float(np.asarray(x["scale"]).reshape(-1)[0]) * np.asarray(keys.to_py(), np.float32).reshape(8, 21, 3)
         return to_js({"kp_s": to_js(kp_s.ravel()), "keys": to_js(key.astype(np.float32).ravel()), "big": to_js(big.astype(np.uint8).ravel())}, dict_converter=js.Object.fromEntries)
 

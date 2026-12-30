@@ -1,0 +1,17 @@
+{
+ "id": "/avatar/",
+ "name": "Talking Avatar",
+ "short_name": "Avatar",
+ "description": "Bring a photo to life, give it a voice and talk with it. Everything stays on your device.",
+ "start_url": "/avatar/",
+ "scope": "/avatar/",
+ "display": "standalone",
+ "background_color": "#0b0d14",
+ "theme_color": "#0b0d14",
+ "categories": ["entertainment", "photo"],
+ "icons": [
+  { "src": "/avatar/icon-192.png", "sizes": "192x192", "type": "image/png" },
+  { "src": "/avatar/icon-512.png", "sizes": "512x512", "type": "image/png" },
+  { "src": "/avatar/icon-512-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+ ]
+}
