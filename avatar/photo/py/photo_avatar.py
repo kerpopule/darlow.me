@@ -71,7 +71,7 @@ import js  # noqa: E402
 from pyodide.ffi import to_js  # noqa: E402
 
 from ampixa_talkinghead._compositor import PutBack  # noqa: E402
-from ampixa_talkinghead.detector import FaceLandmarks  # noqa: E402
+from ampixa_talkinghead.detector import MP203, FaceLandmarks  # noqa: E402
 from acting import Acting  # noqa: E402
 import mouth  # noqa: E402
 from ampixa_talkinghead.ops.audio2motion import Audio2Motion  # noqa: E402
@@ -138,9 +138,33 @@ class JSFaceLandmarks(FaceLandmarks):
     def mesh(self, img_rgb):
         img = np.ascontiguousarray(img_rgb, dtype=np.uint8)
         res = js.thMesh(to_js(img.ravel()), img.shape[1], img.shape[0])
-        if res is None:
+        if not hasattr(res, "to_py"):  # nothing found: null arrives as JsNull, not as None
             return None
-        return np.asarray(res.to_py(), dtype=np.float32).reshape(-1, 3)
+        self.last = np.asarray(res.to_py(), dtype=np.float32).reshape(-1, 3)
+        return self.last
+
+    def crop_landmarks(self, img_rgb):
+        """As in the package; a head that fills the picture is only found with a margin around it, so that is tried last."""
+        lmk = super().crop_landmarks(img_rgb)
+        for part in (0.14, 0.5, 0.3):
+            if lmk is not None:
+                break
+            e = int(max(img_rgb.shape[:2]) * part)
+            lmk = super().crop_landmarks(np.pad(img_rgb, ((e, e), (e, e), (0, 0)), mode="edge"))
+            if lmk is not None:
+                lmk = lmk - np.float32(e)
+        return lmk
+
+    def again(self, found, lmk, M_o2c):
+        """Drawn faces are sometimes seen in the whole picture and not in the close-up: the first find, moved there."""
+        ids = np.asarray(MP203)
+        A = np.concatenate([found[ids, :2], np.ones((len(ids), 1), np.float32)], 1)
+        to_photo = np.linalg.lstsq(A, np.asarray(lmk, np.float64), rcond=None)[0].T  # from where it was seen to the photo
+        px = np.concatenate([found[:, :2], np.ones((len(found), 1))], 1) @ to_photo.T
+        M = np.asarray(M_o2c, np.float64)[:2]
+        q = px @ M[:, :2].T + M[:, 2]
+        z = found[:, 2:] * np.linalg.norm(to_photo[:, 0]) * np.linalg.norm(M[:, 0])
+        return (np.concatenate([q, z], 1) / 512).astype(np.float32)
 
 
 class _Motion:
@@ -199,13 +223,14 @@ class WebAvatar:
         lmk = face.crop_landmarks(img)
         if lmk is None or not len(lmk):
             raise ValueError("no usable frontal face found in the photo (MediaPipe face landmarker found no face)")
+        seen = face.last.copy()
         crop = crop_image(img, np.asarray(lmk, dtype=np.float32), dsize=512, scale=kw["crop_scale"],
                           vx_ratio=kw["crop_vx_ratio"], vy_ratio=kw["crop_vy_ratio"], flag_do_rot=kw["crop_flag_do_rot"],
                           pt_crop_flag=False)
         img_crop = crop["img_crop"]
         mesh = face.mesh(img_crop)
         if mesh is None:
-            raise ValueError("no face found in the aligned crop (eye state); is the face occluded?")
+            mesh = face.again(seen, lmk, crop["M_o2c"])
         attr = EyeAttrUtilsByMP(mesh[None])
         eyes = (attr.LR_open().reshape(-1, 2), attr.LR_ball_move().reshape(-1, 6))
         rgb256 = cv2.resize(img_crop, (256, 256), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
@@ -241,6 +266,19 @@ class WebAvatar:
         x["exp"] = x["exp"] + d.reshape(1, -1)
         return to_js({"kp_s": to_js(kp_s.astype(np.float32).ravel()), "kp_t": to_js(transform_keypoint(x).astype(np.float32).ravel())}, dict_converter=js.Object.fromEntries)
 
+    wide = 1.0   # the light painter opens the mouth less than it is told; photo.ts sets this
+
+    def looks(self, keys):
+        """The photo with eight expressions (the first is the photo as it is), before stitching, and the face of the photo in 1024 x 1024: what the light painter is told about this person."""
+        x = self.info["x_s_info_lst"][0]
+        kp_s = transform_keypoint(x).astype(np.float32)
+        crop, _, img = self.half
+        M = np.asarray(crop["M_c2o"], dtype=np.float64)[:2].copy()
+        M[:, :2] /= 2
+        big = cv2.warpAffine(img, M, (1024, 1024), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP)
+        key = kp_s.reshape(1, 21, 3) + float(np.asarray(x["scale"]).reshape(-1)[0]) * np.asarray(keys.to_py(), np.float32).reshape(8, 21, 3)
+        return to_js({"kp_s": to_js(kp_s.ravel()), "keys": to_js(key.astype(np.float32).ravel()), "big": to_js(big.astype(np.uint8).ravel())}, dict_converter=js.Object.fromEntries)
+
     def opened(self, img_rgb):
         """The same person in the same place with the mouth open: what everything is drawn from, with real teeth."""
         crop, _, img = self.half
@@ -252,8 +290,9 @@ class WebAvatar:
         c = cv2.warpAffine(img2, M, (512, 512), flags=cv2.INTER_AREA if M[0, 0] < 1 else cv2.INTER_LINEAR)
         return feeds(img256=(cv2.resize(c, (256, 256), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0).transpose(2, 0, 1)[None].copy())
 
-    def opened_points(self, pred):
-        self.press = 0.057   # the source mouth is wide open, so p, b and m need a firmer press
+    def opened_points(self, pred, drawn=False):
+        if not drawn:
+            self.press = 0.057   # the source mouth is wide open, so p, b and m need a firmer press
         pred = back(pred)
         kp = {k: pred[k].astype(np.float32) for k in ("pitch", "yaw", "roll", "t", "exp", "scale", "kp")}
         kp["exp"], kp["kp"] = kp["exp"].reshape(1, -1), kp["kp"].reshape(1, -1)
@@ -417,7 +456,10 @@ class Live:
             self.a2m._update_kp_cond(self.raw[None], i)
         self.gest = self.acts.choose(np.asarray(said.to_py(), np.float32), at, s, 80)
         self.ch.eye_open_seq = self.acts.eyes(self.ch.eye_open_lst[0], s, 80)
-        cond = self.ch(np.asarray(feat.to_py(), np.float32).reshape(80, -1), 0)
+        heard = np.zeros((80, 1024), np.float32) if feat is None else np.asarray(feat.to_py(), np.float32).reshape(80, -1)
+        cond = self.ch(heard, 0)
+        if feat is None:   # the small motion network (mouth.worker.ts) hears for itself; it only needs the wishes for eyes and mood
+            cond = cond[:, 1024:]
         return feeds(kp_cond=np.asarray(self.a2m.kp_cond, np.float32), aud_cond=cond[None].astype(np.float32))
 
     def accept(self, motion, e, voice, said=None, firm=0.0):
@@ -437,8 +479,10 @@ class Live:
         if self.rest is None:
             self.rest = plan[0]["exp"].copy()
         steady(plan, self.rest)
+        if self.ms.d0 is None:   # all movement is measured from here: before the lips are pressed, or pressing them would cancel itself out
+            self.ms.d0 = {k: v.copy() if hasattr(v, "copy") else v for k, v in plan[0].items()}
         if said is not None:
-            mouth.join(plan, said.to_py(), self.rest, self.a.apart, self.a.press + firm, self.a.grin)
+            mouth.join(plan, said.to_py(), self.rest, self.a.apart, self.a.press + firm, self.a.grin, self.a.wide)
         mouth.rest_shut(plan, voice, self.rest, self.a.hold(firm), self.a.warm())
         shut = [m.pop("shut", 0.0) for m in plan]
         kp = [self.ms(x, m, **g) for m, g in zip(plan, self.gest)]

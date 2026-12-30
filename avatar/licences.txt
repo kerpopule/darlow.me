@@ -2,12 +2,13 @@ Make your own avatar (darlow.me/avatar): what it is made of
 
 Lips and page: gnm-live-face, changed. MIT License, see below.
 Ready-made people: invented, no real person. Their portraits were made with an AI image generator for this page.
-  The network that draws each of them is the light drawing network of ampixa-talkinghead (see below), trained further here for that one
-  invented person and extended so that it lays the portrait's own fine detail on the moving face. Used for that training only, not
-  included: SeedVR2-3B (ByteDance Seed, Apache License 2.0).
-Uploaded photos: stay in the browser and are sent nowhere. Drawn with the makers' own networks of ampixa-talkinghead (see below), not trained further here.
-  Their finished picture is enlarged with realesr-general-x4v3 of Real-ESRGAN (github.com/xinntao/Real-ESRGAN), unchanged, denoise strength
-  0.5: Copyright (c) 2021, Xintao Wang, BSD 3-Clause License, full text at the end.
+The faces, ready-made and uploaded: a new picture is drawn once with eight expressions by the makers' own network of ampixa-talkinghead (see below),
+  not trained further. From then on a small network draws it. That one, and the one that reads the eight pictures for it, were trained here from
+  scratch on pictures of invented people and characters, moved by the same network of ampixa-talkinghead. The pictures: SFHQ-T2I (github.com/SelfishGene/SFHQ-T2I-dataset,
+  MIT License; only those made with FLUX.1 schnell and SDXL) and an AI image generator. None of these pictures are included.
+Uploaded photos: stay in the browser and are sent nowhere. Where the small network does not run, the makers' own network draws every picture and
+  the result is enlarged with realesr-general-x4v3 of Real-ESRGAN (github.com/xinntao/Real-ESRGAN), unchanged, denoise strength 0.5:
+  Copyright (c) 2021, Xintao Wang, BSD 3-Clause License, full text at the end.
 Voice: Pocket TTS "english_18m_refl_2026-10" by Kyutai (github.com/kyutai-labs/pocket-tts), converted to ONNX by vidalmaxime (huggingface.co/maxime/pocket-tts-18m-onnx), loaded from there. Creative Commons Attribution 4.0, creativecommons.org/licenses/by/4.0
 Listening: Moonshine base (English) by Useful Sensors / Moonshine AI (github.com/moonshine-ai/moonshine), as ONNX by onnx-community (huggingface.co/onnx-community/moonshine-base-ONNX), loaded from there. MIT licence.
 Answers: Gemma 4 26B by Google (Apache License 2.0), run by Cloudflare Workers AI. Cloudflare does not keep or train on what is said.
