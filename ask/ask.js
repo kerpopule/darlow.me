@@ -25,8 +25,8 @@
   }
   // Talking live: the avatar page itself in this window, with only Mara in it. She answers from the same approved facts (talk/worker.mjs).
   const live = Object.assign(document.createElement("button"), { type: "button", className: "ask-live", innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0h2Z"/></svg>Talk to Mara live' }); box.append(live);
-  let frame, wanted;
-  function hang() { if (!frame) return; frame.remove(); frame = wanted = undefined; box.classList.remove("live"); line.textContent = ""; if (box.open) idle.play().catch(() => {}); }
+  let frame, wanted, asked, off; // asked: her answer is still to come; off: no talk (microphone refused), so the recorded answers help out
+  function hang() { if (!frame) return; frame.remove(); frame = wanted = asked = off = undefined; box.classList.remove("live"); line.textContent = ""; if (box.open) idle.play().catch(() => {}); }
   live.onclick = () => {
     if (frame) return hang();
     talk.pause(); rest(); idle.pause(); line.textContent = "";
@@ -35,11 +35,14 @@
     $(".ask-stage").append(frame); box.classList.add("live"); box.scrollTop = 0;
   };
   /** During a talk a question goes to her there; a tapped one has a written answer. */
-  function said(q, answer) { const w = frame.contentWindow; box.scrollTop = 0; if (w.avatar && w.avatar.ask) return void w.avatar.ask(q, answer); wanted = [q, answer]; }
+  function said(q, answer) { if (off) { hang(); return show(pick(q)); } const w = frame.contentWindow; box.scrollTop = 0; asked = q; if (w.avatar && w.avatar.ask) return void w.avatar.ask(q, answer); wanted = [q, answer]; }
   addEventListener("message", ({ source, origin, data }) => {
     if (!frame || source !== frame.contentWindow || origin !== location.origin || !data || !data.mara) return;
     if (data.mara.up && wanted) { frame.contentWindow.avatar.ask(...wanted); wanted = undefined; }
     if (data.mara.end) { hang(); live.focus({ preventScroll: true }); }
+    if (data.mara.on) off = false;
+    if (data.mara.off) { off = true; if (asked) said(asked); }
+    if (data.mara.said) asked = undefined;
     if (data.mara.said) links(pick(data.mara.said));
   });
   function links(k) {
