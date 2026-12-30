@@ -23,21 +23,43 @@
     for (const [k, v] of Object.entries(index)) { let s = 0; for (const w of new Set(words)) if (v.includes(w)) s += (WEAK.has(w) ? 0.3 : 1) / often[w]; if (s > top) { top = s; best = k; } }
     return top >= 0.3 ? best : "sorry";
   }
-  function rest() { talk.classList.remove("on"); }
-  function show(k) {
-    const [, words, url] = A[k]; line.textContent = words + " ";
+  // Talking live: the avatar page itself in this window, with only Mara in it. She answers from the same approved facts (talk/worker.mjs).
+  const live = Object.assign(document.createElement("button"), { type: "button", className: "ask-live", innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0h2Z"/></svg>Talk to Mara live' }); box.append(live);
+  let frame, wanted;
+  function hang() { if (!frame) return; frame.remove(); frame = wanted = undefined; box.classList.remove("live"); line.textContent = ""; if (box.open) idle.play().catch(() => {}); }
+  live.onclick = () => {
+    if (frame) return hang();
+    talk.pause(); rest(); idle.pause(); line.textContent = "";
+    document.querySelectorAll(".ask-chips button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    frame = Object.assign(document.createElement("iframe"), { src: "/avatar/?steve", allow: "microphone; autoplay", title: "Talk to Mara" });
+    $(".ask-stage").append(frame); box.classList.add("live"); box.scrollTop = 0;
+  };
+  /** During a talk a question goes to her there; a tapped one has a written answer. */
+  function said(q, answer) { const w = frame.contentWindow; box.scrollTop = 0; if (w.avatar && w.avatar.ask) return void w.avatar.ask(q, answer); wanted = [q, answer]; }
+  addEventListener("message", ({ source, origin, data }) => {
+    if (!frame || source !== frame.contentWindow || origin !== location.origin || !data || !data.mara) return;
+    if (data.mara.up && wanted) { frame.contentWindow.avatar.ask(...wanted); wanted = undefined; }
+    if (data.mara.end) { hang(); live.focus({ preventScroll: true }); }
+    if (data.mara.said) links(pick(data.mara.said));
+  });
+  function links(k) {
+    const url = A[k][2]; line.textContent = "";
     if (url && !/^https:\/\/darlow\.me/.test(url)) { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open " + new URL(url).hostname; line.append(a); }
     if (k === "sorry") { const a = document.createElement("a"); a.href = "#reach"; a.textContent = "Email Steve"; a.onclick = (e) => { e.preventDefault(); box.close(); $("#email-btn").click(); }; line.append(a); }
+  }
+  function rest() { talk.classList.remove("on"); }
+  function show(k) {
+    links(k); line.prepend(A[k][1] + " ");
     document.querySelectorAll(".ask-chips button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.k === k));
     talk.pause(); rest(); talk.src = "/ask/" + k + ".mp4"; talk.currentTime = 0;
     const p = talk.play(); if (p) p.catch(() => {});  // the words are on screen even when a browser refuses sound
   }
   talk.addEventListener("playing", () => talk.classList.add("on")); talk.addEventListener("ended", rest); talk.addEventListener("error", rest);
   $("#ask-open").onclick = () => { box.showModal(); if (!idle.src) idle.src = "/ask/idle.mp4"; idle.play().catch(() => {}); show("hello"); };
-  box.addEventListener("close", () => { talk.pause(); rest(); idle.pause(); });
+  box.addEventListener("close", () => { hang(); talk.pause(); rest(); idle.pause(); });
   box.addEventListener("click", (e) => { if (e.target === box) { const r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close(); } });
   $("#ask-close").onclick = () => box.close();
-  $(".ask-form").onsubmit = (e) => { e.preventDefault(); const t = input.value.trim(); if (!t) return; show(pick(t)); input.value = ""; input.blur(); box.scrollTop = 0; };
-  const list = $(".ask-chips"); for (const k of Object.keys(WORDS)) { const b = document.createElement("button"), li = document.createElement("li"); b.type = "button"; b.dataset.k = k; b.textContent = A[k][0]; b.setAttribute("aria-pressed", "false"); b.onclick = () => { show(k); box.scrollTop = 0; }; li.append(b); list.append(li); }
+  $(".ask-form").onsubmit = (e) => { e.preventDefault(); const t = input.value.trim(); if (!t) return; if (frame) said(t); else show(pick(t)); input.value = ""; input.blur(); box.scrollTop = 0; };
+  const list = $(".ask-chips"); for (const k of Object.keys(WORDS)) { const b = document.createElement("button"), li = document.createElement("li"); b.type = "button"; b.dataset.k = k; b.textContent = A[k][0]; b.setAttribute("aria-pressed", "false"); b.onclick = () => { if (frame) said(A[k][0], A[k][1]); else show(k); box.scrollTop = 0; }; li.append(b); list.append(li); }
   window.askPick = pick;
 })();
