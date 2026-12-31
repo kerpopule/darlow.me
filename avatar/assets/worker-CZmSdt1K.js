@@ -1,1 +1,0 @@
-const e=import(`./think-BN9WMrQa.js`);self.onmessage=({data:t})=>{e.then(e=>e.take(t),e=>postMessage({failed:String(e?.message??e)}))};
