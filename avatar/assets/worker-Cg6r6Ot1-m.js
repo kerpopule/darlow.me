@@ -1,0 +1,1 @@
+const e=import(`./think-Cw-5INVs-m.js`);self.onmessage=({data:t})=>{e.then(e=>e.take(t),e=>postMessage({failed:String(e?.message??e)}))};
