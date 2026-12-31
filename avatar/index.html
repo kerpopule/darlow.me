@@ -19,11 +19,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Avatar">
-  <script type="module" crossorigin src="/avatar/assets/index-DJ4nnpBT.js"></script>
-  <link rel="stylesheet" crossorigin href="/avatar/assets/index-7xo6oXRZ.css">
+  <script type="module" crossorigin src="/avatar/assets/index-DUDIV9Gv.js"></script>
+  <link rel="stylesheet" crossorigin href="/avatar/assets/index-BHcnrClm.css">
 </head>
 <body>
-<div class="show"><img id="still" src="/avatar/people/mara-big.jpg?v=1231.0043" alt=""><canvas id="stage" role="img" aria-label="The talking person"></canvas><video id="made" playsinline hidden></video><video id="loop" muted loop playsinline aria-hidden="true"></video></div>
+<div class="show"><img id="still" src="/avatar/people/mara-big.jpg?v=1231.0214" alt=""><canvas id="stage" role="img" aria-label="The talking person"></canvas><video id="made" playsinline hidden></video><video id="loop" muted loop playsinline aria-hidden="true"></video></div>
 <header><a href="/" aria-label="Back to darlow.me">‹ darlow.me</a><h1>Make your avatar</h1></header>
 <p id="news" role="status">One moment…</p>
 <main class="sheet">
@@ -54,7 +54,7 @@
     <p class="small" id="mine-say">The first time, the face engine loads (about 200 MB, so better on Wi-Fi).</p>
     <p class="small" id="tip" hidden></p></div>
     <div id="people" class="faces" role="radiogroup" aria-label="Person"></div>
-    <p class="small mine-note" id="people-note" hidden><span>Yours are kept in this browser only. Hold one to delete it.</span><button type="button">Edit</button></p>
+    <p class="small mine-note" id="people-note" hidden><span>Yours are kept in this browser only. Hold one to rename or delete it.</span><button type="button">Edit</button></p>
     <p class="small">The ready-made people are invented. They run on your own device, and so does your own photo. <span class="how"></span></p>
   </section>
   <section id="voice" role="tabpanel" aria-labelledby="t-voice" hidden>
@@ -63,7 +63,6 @@
     <button class="wide" id="clone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0h2Z"/></svg><span>Add your own voice</span></button>
     <div class="chips" id="owns" role="radiogroup" aria-label="Your voices" hidden></div>
     <p class="small mine-note" id="voices-note" hidden><span>Hold one to rename or delete it.</span><button type="button">Edit</button></p>
-    <label id="voice-name" class="named" hidden>Name <input maxlength="24" autocomplete="off" enterkeyhint="done"></label>
     <div class="tabs" id="groups" role="radiogroup" aria-label="Kind of voice"></div>
     <div class="chips" id="voices" role="radiogroup" aria-label="Voice"></div>
     <div class="two"><button id="surprise">🎲 Surprise me</button><button id="mix" aria-controls="mixer" aria-expanded="false">Mix two voices</button></div>
@@ -81,7 +80,7 @@
   </section>
   <section id="talk" role="tabpanel" aria-labelledby="t-talk" hidden>
     <form><textarea id="text" rows="3" maxlength="400" aria-label="What it should say" placeholder="Type what it should say"></textarea><button class="main" id="speak">Speak</button></form>
-    <button class="wide" id="save" hidden style="margin-top:12px">Save the video</button>
+    <button class="wide" id="save" hidden style="margin-top:12px">Make a video of it</button>
     <div class="chips" id="lines"></div>
     <progress id="load" max="1" hidden></progress>
     <p class="small"><span id="who"></span> The voice is made by AI. <span class="how"></span></p>
@@ -116,6 +115,13 @@
   <div id="brains" role="radiogroup" aria-labelledby="brain-h"></div>
   <p class="small" id="brain-say" role="status"></p>
   <button class="wide" id="brain-end">Close</button>
+</dialog>
+<dialog id="naming" aria-labelledby="naming-h">
+  <h2 id="naming-h">Name this avatar</h2>
+  <form method="dialog">
+    <div class="named"><span id="naming-pic"></span><input id="new-name" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-labelledby="naming-h"></div>
+    <div class="two"><button type="button" id="naming-no">Cancel</button><button class="main">Save</button></div>
+  </form>
 </dialog>
 <dialog id="mic" aria-labelledby="mic-say">
   <h2 id="mic-say" tabindex="-1" autofocus>Add a voice</h2>
