@@ -1,7 +1,7 @@
 // Makes the avatar page a proper web app: it opens at once and works without a connection. Only this website's own files are kept here,
 // so that they need not be loaded twice; nothing a visitor makes passes through. Its version is in its address (sw.js?v=...).
 const V = new URL(location).searchParams.get('v') || 'x', AT = new URL('./', location).pathname, NEW = `avatar-page-${V}`, RUN = 'avatar-run-1';
-const BIG = /^photo\/run\/|^speech\/clean\/|^assets\/.*\.(wasm|bin)$/; // the same in many versions: kept once for all of them
+const BIG = /^photo\/run\/|^assets\/.*\.(wasm|bin)$/; // the same in many versions: kept once for all of them
 const say = r => { if (!r.ok) throw new Error(r.status); return r; };
 /** From the net; an answer that is no good is not believed: asked once more, past the browser's own store. */
 const net = async (u, o) => { const r = await fetch(u, o); return r.ok ? r : fetch(u, { ...o, cache: 'reload' }); };
@@ -19,7 +19,7 @@ async function rest() {
   for (const f of run) await get(d, f);
   for (const f of later) await get(BIG.test(f) ? d : c, f);
 }
-addEventListener('message', e => { if (e.data === 'all') e.waitUntil(rest().catch(() => {})); });
+addEventListener('message', e => { if (e.data === 'all' || e.data?.all) e.waitUntil(rest().then(() => true, () => false).then(ok => e.ports[0]?.postMessage(ok))); });
 addEventListener('install', e => e.waitUntil(first().then(() => skipWaiting())));
 // The version before stays until the next one: a page that is still open may need its files.
 addEventListener('activate', e => e.waitUntil((async () => { const old = (await caches.keys()).filter(k => k.startsWith('avatar-page-') && k !== NEW); await Promise.all(old.slice(0, -1).map(k => caches.delete(k)));
@@ -54,5 +54,5 @@ addEventListener('fetch', e => {
   if (/^people\/[\w-]+\.mp4$/.test(f)) e.respondWith(film(request));
   else if (request.headers.has('range')) return;
   else if (BIG.test(f)) e.respondWith(kept(request, RUN));
-  else if (/^(assets|people|say|photo\/py|speech\/clean)\/|^(words\.txt|app\.webmanifest|icon-[\w-]+\.png)$/.test(f)) e.respondWith(kept(request, NEW)); // the big models keep themselves (photo/files.ts, speech/*.ts)
+  else if (/^(assets|people|say|photo\/py)\/|^(words\.txt|app\.webmanifest|icon-[\w-]+\.png)$/.test(f)) e.respondWith(kept(request, NEW)); // the big models keep themselves (photo/files.ts, speech/*.ts)
 });
