@@ -19,11 +19,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Avatar">
-  <script type="module" crossorigin src="/avatar/assets/index-BV6O9EMJ.js"></script>
-  <link rel="stylesheet" crossorigin href="/avatar/assets/index-CONtq0id.css">
+  <script type="module" crossorigin src="/avatar/assets/index-ChVcn4UL.js"></script>
+  <link rel="stylesheet" crossorigin href="/avatar/assets/index-7xo6oXRZ.css">
 </head>
 <body>
-<div class="show"><img id="still" src="/avatar/people/mara-big.jpg?v=1231.0023" alt=""><canvas id="stage" role="img" aria-label="The talking person"></canvas><video id="made" playsinline hidden></video><video id="loop" muted loop playsinline aria-hidden="true"></video></div>
+<div class="show"><img id="still" src="/avatar/people/mara-big.jpg?v=1231.0032" alt=""><canvas id="stage" role="img" aria-label="The talking person"></canvas><video id="made" playsinline hidden></video><video id="loop" muted loop playsinline aria-hidden="true"></video></div>
 <header><a href="/" aria-label="Back to darlow.me">‹ darlow.me</a><h1>Make your avatar</h1></header>
 <p id="news" role="status">One moment…</p>
 <main class="sheet">
@@ -32,6 +32,11 @@
     <p id="you"></p><p id="reply" aria-live="polite"></p>
     <div class="two three"><button id="eye" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10a2 2 0 0 1 2 2v2.500l4.500-2.800v8.600L16 13.500V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/></svg><span>Camera</span></button><button id="skip">Skip</button><button id="bye">End</button></div>
     <p class="small" id="chat-note">AI answers can be wrong. Your voice stays on this device; only the words, and the personality you wrote, are sent to get an answer. We do not keep them.</p>
+  </section>
+  <section id="new" aria-labelledby="new-h" hidden>
+    <div id="new-top"><img id="new-pic" alt="" hidden><div><h2 id="new-h" tabindex="-1"></h2><p id="new-say" class="small" role="status"></p></div></div>
+    <div id="new-here"></div>
+    <div class="two"><button id="new-no">Other photo</button><button class="main" id="new-ok">Use this voice</button></div>
   </section>
   <div class="steps" role="tablist" aria-label="Steps">
     <button role="tab" id="t-face" aria-controls="face" aria-selected="true">Person</button>
@@ -54,17 +59,21 @@
   </section>
   <section id="voice" role="tabpanel" aria-labelledby="t-voice" hidden>
     <h2>Give it a voice</h2>
+    <div id="picker">
+    <button class="wide" id="clone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0h2Z"/></svg><span>Add your own voice</span></button>
+    <div class="chips" id="owns" role="radiogroup" aria-label="Your voices" hidden></div>
+    <p class="small mine-note" id="voices-note" hidden><span>Hold one to rename or delete it.</span><button type="button">Edit</button></p>
+    <label id="voice-name" class="named" hidden>Name <input maxlength="24" autocomplete="off" enterkeyhint="done"></label>
     <div class="tabs" id="groups" role="radiogroup" aria-label="Kind of voice"></div>
     <div class="chips" id="voices" role="radiogroup" aria-label="Voice"></div>
-    <p class="small mine-note" id="voices-note" hidden><span>Your voices are kept in this browser only. Hold one to delete it.</span><button type="button">Edit</button></p>
     <div class="two"><button id="surprise">🎲 Surprise me</button><button id="mix" aria-controls="mixer" aria-expanded="false">Mix two voices</button></div>
     <div id="mixer" hidden><select id="mix-a" aria-label="First voice"></select><input type="range" id="mix-much" min="0.1" max="0.9" step="0.05" aria-label="How much of the second voice"><select id="mix-b" aria-label="Second voice"></select></div>
-    <button class="wide" id="clone" style="margin-top:12px">Copy my own voice</button>
-    <p class="small">For your own voice you read one short text aloud. The recording never leaves this device and is thrown away once the copy is made; the copy is kept in this browser until you delete it. The first time it loads another 75 MB, so better on Wi-Fi.</p>
+    </div>
+    <p class="small">For your own voice, or somebody else’s who is with you, one short text is read aloud. The recording never leaves this device and is thrown away once the copy is made; the copy is kept in this browser until you delete it. The first time it loads another 75 MB, so better on Wi-Fi.</p>
   </section>
   <section id="soul" role="tabpanel" aria-labelledby="t-soul" hidden>
     <div id="soul-top"><h2 id="soul-who">Who is Mara?</h2><button class="wide" id="role-go">Save &amp; say hi</button></div>
-    <label id="soul-name" hidden>Name <input id="called" maxlength="24" autocomplete="off" placeholder="Me"></label>
+    <label id="soul-name" class="named" hidden>Name <input id="called" maxlength="24" autocomplete="off" placeholder="Me"></label>
     <textarea id="role" rows="4" maxlength="600" aria-labelledby="soul-who" placeholder="You are a grumpy pirate who secretly loves knitting. You call everybody deckhand."></textarea>
     <div class="chips" id="roles" aria-label="Ideas"></div>
     <button class="wide" id="role-no" hidden>Back to normal</button>
@@ -109,7 +118,9 @@
   <button class="wide" id="brain-end">Close</button>
 </dialog>
 <dialog id="mic" aria-labelledby="mic-say">
-  <h2 id="mic-say">Read this aloud</h2>
+  <h2 id="mic-say" tabindex="-1" autofocus>Add a voice</h2>
+  <label class="named" id="mic-who">Whose voice? <input id="mic-name" maxlength="24" autocomplete="off" placeholder="Name" enterkeyhint="done"></label>
+  <h3>Read this aloud</h3>
   <blockquote id="mic-text"></blockquote>
   <meter id="mic-level" min="0" max="1" aria-label="Loudness"></meter>
   <p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg><span>The recording stays on this device.</span></p>
