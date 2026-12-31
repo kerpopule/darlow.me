@@ -1,139 +1,314 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Make your own talking avatar · Steve Darlow</title>
-<meta name="description" content="Pick a person or your own photo, give it a voice, and talk with it out loud. All in your browser.">
-<link rel="canonical" href="https://darlow.me/avatar/">
-<meta property="og:title" content="Make your own talking avatar">
-<meta property="og:description" content="Pick a person or your own photo, give it a voice, and talk with it out loud. All in your browser.">
-<meta property="og:url" content="https://darlow.me/avatar/">
-<meta property="og:image" content="https://darlow.me/avatar/share.jpg">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0d14">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="manifest" href="/avatar/app.webmanifest">
-<link rel="apple-touch-icon" href="/avatar/icon-180.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Avatar">
-  <script type="module" crossorigin src="/avatar/assets/index-CckoBjSF.js"></script>
-  <link rel="stylesheet" crossorigin href="/avatar/assets/index-SBrJ0eHv.css">
-</head>
-<body>
-<div class="show"><img id="still" src="/avatar/people/mara-big.jpg?v=1231.0231" alt=""><canvas id="stage" role="img" aria-label="The talking person"></canvas><video id="made" playsinline hidden></video><video id="loop" muted loop playsinline aria-hidden="true"></video></div>
-<header><a href="/" aria-label="Back to darlow.me">‹ darlow.me</a><h1>Make your avatar</h1></header>
-<p id="news" role="status">One moment…</p>
-<main class="sheet"><button id="grab" type="button" aria-expanded="true" aria-label="Hide the options"></button>
-  <section id="chat" aria-label="Talk" hidden>
-    <p id="state" role="status"><i></i><span></span></p>
-    <p id="you"></p><p id="reply" aria-live="polite"></p>
-    <div class="two three"><button id="eye" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10a2 2 0 0 1 2 2v2.500l4.500-2.800v8.600L16 13.500V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/></svg><span>Camera</span></button><button id="skip">Skip</button><button id="bye">End</button></div>
-    <p class="small" id="chat-note">AI answers can be wrong. Your voice stays on this device; only the words, and the personality you wrote, are sent to get an answer. We do not keep them.</p>
-  </section>
-  <section id="new" aria-labelledby="new-h" hidden>
-    <div id="new-top"><img id="new-pic" alt="" hidden><div><h2 id="new-h" tabindex="-1"></h2><p id="new-say" class="small" role="status"></p></div></div>
-    <div id="new-here"></div>
-    <div class="two"><button id="new-no">Other photo</button><button class="main" id="new-ok">Use this voice</button></div>
-  </section>
-  <div class="steps" role="tablist" aria-label="Steps">
-    <button role="tab" id="t-face" aria-controls="face" aria-selected="true">Person</button>
-    <button role="tab" id="t-voice" aria-controls="voice" aria-selected="false" tabindex="-1">Voice</button>
-    <button role="tab" id="t-soul" aria-controls="soul" aria-selected="false" tabindex="-1">Personality</button>
-    <button role="tab" id="t-talk" aria-controls="talk" aria-selected="false" tabindex="-1">Say</button>
-  </div>
-  <div id="scroll">
-  <section id="face" role="tabpanel" aria-labelledby="t-face">
-    <div id="mine" hidden>
-    <label class="check"><input type="checkbox" id="me"> This is me, and I am 18 or older</label>
-    <div class="two"><button class="main" id="camera" disabled>Take a selfie</button><button id="photo" disabled>Upload a photo</button></div>
-    <input type="file" id="file" accept="image/*" hidden>
-    <p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg><span><b>Private.</b> Your photo and your voice stay in this browser. This website never receives them.</span></p>
-    <p class="small" id="mine-say">The first time, the face engine loads (about 200 MB, so better on Wi-Fi).</p>
-    <p class="small" id="tip" hidden></p></div>
-    <div id="people" class="faces" role="radiogroup" aria-label="Person"></div>
-    <p class="small mine-note" id="people-note" hidden><span>Yours are kept in this browser only. Hold one to rename or delete it.</span><button type="button">Edit</button></p>
-    <p class="small">The ready-made people are invented. They run on your own device, and so does your own photo. <span class="how"></span></p>
-  </section>
-  <section id="voice" role="tabpanel" aria-labelledby="t-voice" hidden>
-    <h2>Give it a voice</h2>
-    <div id="picker">
-    <button class="wide" id="clone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0h2Z"/></svg><span>Add your own voice</span></button>
-    <div class="chips" id="owns" role="radiogroup" aria-label="Your voices" hidden></div>
-    <p class="small mine-note" id="voices-note" hidden><span>Hold one to rename or delete it.</span><button type="button">Edit</button></p>
-    <div class="tabs" id="groups" role="radiogroup" aria-label="Kind of voice"></div>
-    <div class="chips" id="voices" role="radiogroup" aria-label="Voice"></div>
-    <div class="two"><button id="surprise">🎲 Surprise me</button><button id="mix" aria-controls="mixer" aria-expanded="false">Mix two voices</button></div>
-    <div id="mixer" hidden><select id="mix-a" aria-label="First voice"></select><input type="range" id="mix-much" min="0.1" max="0.9" step="0.05" aria-label="How much of the second voice"><select id="mix-b" aria-label="Second voice"></select></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Make your own talking avatar · Steve Darlow</title>
+    <meta name="description" content="Pick a person or your own photo, give it a voice, and talk with it out loud. All in your browser." />
+    <link rel="canonical" href="https://darlow.me/avatar/" />
+    <meta property="og:title" content="Make your own talking avatar" />
+    <meta
+      property="og:description"
+      content="Pick a person or your own photo, give it a voice, and talk with it out loud. All in your browser."
+    />
+    <meta property="og:url" content="https://darlow.me/avatar/" />
+    <meta property="og:image" content="https://darlow.me/avatar/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b0d14" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/avatar/app.webmanifest" />
+    <link rel="apple-touch-icon" href="/avatar/icon-180.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Avatar" />
+    <script type="module" crossorigin src="/avatar/assets/index-o6lei6Dc.js"></script>
+    <link rel="stylesheet" crossorigin href="/avatar/assets/index-z8FXh_6Y.css">
+  </head>
+  <body>
+    <div class="show">
+      <div id="ground" aria-hidden="true"></div>
+      <i id="shade" aria-hidden="true" hidden></i>
+      <img id="still" src="/avatar/people/mara-big.jpg?v=1231.0351" alt="" /><canvas id="stage" role="img" aria-label="The talking person"></canvas
+      ><video id="made" playsinline hidden></video><video id="loop" muted loop playsinline aria-hidden="true"></video>
     </div>
-    <p class="small">For your own voice, or somebody else’s who is with you, one short text is read aloud. The recording never leaves this device and is thrown away once the copy is made; the copy is kept in this browser until you delete it. The first time it loads another 75 MB, so better on Wi-Fi.</p>
-  </section>
-  <section id="soul" role="tabpanel" aria-labelledby="t-soul" hidden>
-    <div id="soul-top"><h2 id="soul-who">Who is Mara?</h2><button class="wide" id="role-go">Save &amp; say hi</button></div>
-    <label id="soul-name" class="named" hidden>Name <input id="called" maxlength="24" autocomplete="off" placeholder="Me"></label>
-    <textarea id="role" rows="4" maxlength="600" aria-labelledby="soul-who" placeholder="You are a grumpy pirate who secretly loves knitting. You call everybody deckhand."></textarea>
-    <div class="chips" id="roles" aria-label="Ideas"></div>
-    <button class="wide" id="role-no" hidden>Back to normal</button>
-    <p class="small">Everybody can have their own, the ready-made people and yours. It is kept in this browser and used when you talk to them. Over the internet it goes along with your words to the AI that answers, so leave out anything private.</p>
-  </section>
-  <section id="talk" role="tabpanel" aria-labelledby="t-talk" hidden>
-    <form><textarea id="text" rows="3" maxlength="400" aria-label="What it should say" placeholder="Type what it should say"></textarea><button class="main" id="speak">Speak</button></form>
-    <button class="wide" id="save" hidden style="margin-top:12px">Make a video of it</button>
-    <div class="chips" id="lines"></div>
-    <progress id="load" max="1" hidden></progress>
-    <p class="small"><span id="who"></span> The voice is made by AI. <span class="how"></span></p>
-  </section>
-  <details class="credits" id="private"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg> What happens to my photo and voice?</summary>
-    <p><b>They never leave your device.</b> Your browser does all the work itself: it finds the face, makes it move, copies the voice and speaks. The files it needs for that come to you; nothing of yours goes the other way.</p>
-    <p><b>Try it:</b> once you have made a person and heard your voice, switch on airplane mode. Speaking still works, and so does making another one.</p>
-    <p><b>What is sent:</b> nothing at all if you let them think on this device (tap the line above the Talk button). Otherwise, for a live talk, the words you say and the personality you wrote, as text, because the answers come from an AI at Cloudflare. We do not keep them. The address that takes them refuses everything longer than a page of text, so a photo or a recording could not get through.</p>
-    <p><b>The camera during a talk</b> only works with thinking on this device. The pictures are looked at here, one for each thing you say, and are not kept.</p>
-    <p><b>What is kept:</b> your people, copied voices and personalities, in this browser only, until you delete them. Whoever uses this browser can see them.</p>
-    <button type="button" id="all-gone">Delete everything of mine</button>
-  </details>
-  <button class="wide" id="install" hidden>Install as an app</button>
-  <details class="credits"><summary>How it works</summary>
-    <p>Pocket Avatar is <a href="https://github.com/kerpopule/pocket-avatar">open source</a>: use it in your own app, change it, sell it. Just say who made it.</p>
-    <p>The ready-made people are invented; their lips follow the voice live on your device. The voices are <a href="https://huggingface.co/drmhse/nano-edge-tts-standalone">nano-edge-tts</a> by drmhse with the voices of <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> by hexgrad (both Apache 2.0). Your own voice is copied by <a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a> by Kyutai, in the browser version by vidalmaxime (both CC BY 4.0). When you talk to it, <a href="https://huggingface.co/TelegramMessenger/TinyASR">TinyASR</a> by Telegram (Apache 2.0) understands your words on your device, and Gemma 4 by Google, running at Cloudflare, answers. If you let them think on this device, <a href="https://huggingface.co/LiquidAI/LFM2.5-VL-450M">LFM2.5-VL-450M</a> or <a href="https://huggingface.co/LiquidAI/LFM3-VL-2B">LFM3-VL-2B</a> by Liquid AI does it (LFM Open License 1.0: free, also for businesses with less than 10 million dollars a year), run by <a href="https://github.com/huggingface/transformers.js">transformers.js</a> (Apache 2.0). The files for your own voice and for listening come from huggingface.co. The lips build on <a href="https://github.com/chengboonrong/gnm-live-face">gnm-live-face</a> (MIT). Your own photo is made to talk by <a href="https://github.com/Ampixa/talkinghead">talkinghead</a> by Ampixa (Apache 2.0, built on Ditto and LivePortrait), with the original motion network of <a href="https://github.com/antgroup/ditto-talkinghead">Ditto</a> (Apache 2.0), on your device; its makers ask that nobody uses it to put words into other people’s mouths. Only use a face or voice that is yours. <a href="/avatar/licences.txt">Licences</a></p>
-  </details>
-  </div>
-  <button id="mind" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm6.900 8h-3a14 14 0 0 0-1.200-5.400A7 7 0 0 1 18.900 11ZM12 5.100c.8 1 1.700 3 1.900 5.900h-3.800c.2-2.900 1.100-4.900 1.900-5.900ZM9.300 5.600A14 14 0 0 0 8.100 11h-3a7 7 0 0 1 4.200-5.400ZM5.100 13h3a14 14 0 0 0 1.200 5.400A7 7 0 0 1 5.100 13Zm6.900 5.900c-.8-1-1.700-3-1.900-5.900h3.800c-.2 2.900-1.100 4.900-1.900 5.900Zm2.700-.5a14 14 0 0 0 1.200-5.400h3a7 7 0 0 1-4.200 5.400Z"/></svg><span></span></button>
-  <button class="main wide" id="live"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0h2Z"/></svg><span>Talk to Mara</span></button>
-</main>
-<dialog id="cam" aria-labelledby="cam-say">
-  <div class="view"><video playsinline muted></video><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill-rule="evenodd" d="M-100-100h300v300h-300zM50 14c17 0 26 13 26 32s-11 40-26 40-26-21-26-40 9-32 26-32z"/><path class="edge" d="M50 14c17 0 26 13 26 32s-11 40-26 40-26-21-26-40 9-32 26-32z"/></svg><b id="count" aria-live="assertive"></b></div>
-  <p id="cam-say" role="status"></p>
-  <p id="cam-blur" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5"/><path d="M5.5 9.5a1.5 1.5 0 0 1 1.5-1.5h6a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5zM15.5 11.200l3-2.200v6l-3-2.200z"/></svg><span></span></p>
-  <div class="two"><button class="main" id="cam-go">Start</button><button id="cam-end">Close</button></div>
-</dialog>
-<div id="peek" hidden><video playsinline muted aria-label="What it sees"></video><button id="turn" aria-label="Other camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6.500 12 11V8a5 5 0 0 1 4.600 7l1.600 1.600A7 7 0 0 0 12 5Zm0 11a5 5 0 0 1-4.600-7L5.800 7.400A7 7 0 0 0 12 19v3l5-4.500L12 13v3Z"/></svg></button></div>
-<dialog id="brain" aria-labelledby="brain-h">
-  <h2 id="brain-h">Who does the thinking?</h2>
-  <p id="brain-dry" hidden></p>
-  <div id="brains" role="radiogroup" aria-labelledby="brain-h"></div>
-  <p class="small" id="brain-say" role="status"></p>
-  <button class="wide" id="brain-end">Close</button>
-</dialog>
-<dialog id="naming" aria-labelledby="naming-h">
-  <h2 id="naming-h">Name this avatar</h2>
-  <form method="dialog">
-    <div class="named"><span id="naming-pic"></span><input id="new-name" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-labelledby="naming-h"></div>
-    <div class="two"><button type="button" id="naming-no">Cancel</button><button class="main">Save</button></div>
-  </form>
-</dialog>
-<dialog id="mic" aria-labelledby="mic-say">
-  <h2 id="mic-say" tabindex="-1" autofocus>Add a voice</h2>
-  <label class="named" id="mic-who">Whose voice? <input id="mic-name" maxlength="24" autocomplete="off" placeholder="Name" enterkeyhint="done"></label>
-  <h3>Read this aloud</h3>
-  <blockquote id="mic-text"></blockquote>
-  <meter id="mic-level" min="0" max="1" aria-label="Loudness"></meter>
-  <p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"/></svg><span>The recording stays on this device.</span></p>
-  <p id="mic-news" class="small" role="status">Somewhere quiet works best. Takes about 12 seconds.</p>
-  <div class="two" id="mic-compare" hidden><button id="mic-mine">My recording</button><button id="mic-redo">Record again</button></div>
-  <label class="check"><input type="checkbox" id="mic-own"> This is my own voice</label>
-  <div class="two"><button class="main" id="mic-go" disabled>Start recording</button><button id="mic-end">Close</button></div>
-</dialog>
-</body>
+    <header>
+      <a href="/" aria-label="Back to darlow.me">‹ darlow.me</a>
+      <h1>Make your avatar</h1>
+    </header>
+    <p id="news" role="status">One moment…</p>
+    <main class="sheet">
+      <button id="grab" type="button" aria-expanded="true" aria-label="Hide the options"></button>
+      <section id="chat" aria-label="Talk" hidden>
+        <p id="state" role="status"><i></i><span></span></p>
+        <p id="you"></p>
+        <p id="reply" aria-live="polite"></p>
+        <div class="two three">
+          <button id="eye" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h10a2 2 0 0 1 2 2v2.500l4.500-2.800v8.600L16 13.500V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" /></svg
+            ><span>Camera</span></button
+          ><button id="skip">Skip</button><button id="bye">End</button>
+        </div>
+        <p class="small" id="chat-note">
+          AI answers can be wrong. Your voice stays on this device; only the words, and the personality you wrote, are sent to get an
+          answer. We do not keep them.
+        </p>
+      </section>
+      <section id="new" aria-labelledby="new-h" hidden>
+        <div id="new-top">
+          <img id="new-pic" alt="" hidden />
+          <div>
+            <h2 id="new-h" tabindex="-1"></h2>
+            <p id="new-say" class="small" role="status"></p>
+          </div>
+        </div>
+        <div id="new-here"></div>
+        <div class="two"><button id="new-no">Other photo</button><button class="main" id="new-ok">Use this voice</button></div>
+      </section>
+      <div class="steps" role="tablist" aria-label="Steps">
+        <button role="tab" id="t-face" aria-controls="face" aria-selected="true">Person</button>
+        <button role="tab" id="t-voice" aria-controls="voice" aria-selected="false" tabindex="-1">Voice</button>
+        <button role="tab" id="t-soul" aria-controls="soul" aria-selected="false" tabindex="-1">Personality</button>
+        <button role="tab" id="t-talk" aria-controls="talk" aria-selected="false" tabindex="-1">Say</button>
+      </div>
+      <div id="scroll">
+        <section id="face" role="tabpanel" aria-labelledby="t-face">
+          <div id="mine" hidden>
+            <label class="check"><input type="checkbox" id="me" /> This is me, and I am 18 or older</label>
+            <div class="two">
+              <button class="main" id="camera" disabled>Take a selfie</button><button id="photo" disabled>Upload a photo</button>
+            </div>
+            <input type="file" id="file" accept="image/*" hidden />
+            <p class="safe">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"
+                /></svg
+              ><span><b>Private.</b> Your photo and your voice stay in this browser. This website never receives them.</span>
+            </p>
+            <p class="small" id="mine-say">The first time, the face engine loads (about 200 MB, so better on Wi-Fi).</p>
+            <p class="small" id="tip" hidden></p>
+          </div>
+          <div id="view" hidden>
+            <div class="seg" id="sizes" role="radiogroup" aria-label="How much of them is shown"></div>
+            <p id="ground-say">Background: <b></b></p>
+            <div id="grounds" role="radiogroup" aria-label="Background"></div>
+            <input type="file" id="ground-file" accept="image/*" hidden />
+            <p class="small" id="view-note" hidden></p>
+          </div>
+          <div id="people" class="faces" role="radiogroup" aria-label="Person"></div>
+          <p class="small mine-note" id="people-note" hidden>
+            <span>Yours are kept in this browser only. Hold one to rename or delete it.</span><button type="button">Edit</button>
+          </p>
+          <p class="small">
+            The ready-made people are invented. They run on your own device, and so does your own photo. <span class="how"></span>
+          </p>
+        </section>
+        <section id="voice" role="tabpanel" aria-labelledby="t-voice" hidden>
+          <h2>Give it a voice</h2>
+          <div id="picker">
+            <button class="wide" id="clone">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0h2Z"
+                /></svg
+              ><span>Add your own voice</span>
+            </button>
+            <div class="chips" id="owns" role="radiogroup" aria-label="Your voices" hidden></div>
+            <p class="small mine-note" id="voices-note" hidden>
+              <span>Hold one to rename or delete it.</span><button type="button">Edit</button>
+            </p>
+            <div class="tabs" id="groups" role="radiogroup" aria-label="Kind of voice"></div>
+            <div class="chips" id="voices" role="radiogroup" aria-label="Voice"></div>
+            <div class="two">
+              <button id="surprise">🎲 Surprise me</button
+              ><button id="mix" aria-controls="mixer" aria-expanded="false">Mix two voices</button>
+            </div>
+            <div id="mixer" hidden>
+              <select id="mix-a" aria-label="First voice"></select
+              ><input type="range" id="mix-much" min="0.1" max="0.9" step="0.05" aria-label="How much of the second voice" /><select
+                id="mix-b"
+                aria-label="Second voice"
+              ></select>
+            </div>
+          </div>
+          <p class="small">
+            For your own voice, or somebody else’s who is with you, one short text is read aloud. The recording never leaves this device and
+            is thrown away once the copy is made; the copy is kept in this browser until you delete it. The first time it loads another 75
+            MB, so better on Wi-Fi.
+          </p>
+        </section>
+        <section id="soul" role="tabpanel" aria-labelledby="t-soul" hidden>
+          <div id="soul-top">
+            <h2 id="soul-who">Who is Mara?</h2>
+            <button class="wide" id="role-go">Save &amp; say hi</button>
+          </div>
+          <label id="soul-name" class="named" hidden>Name <input id="called" maxlength="24" autocomplete="off" placeholder="Me" /></label>
+          <textarea
+            id="role"
+            rows="4"
+            maxlength="600"
+            aria-labelledby="soul-who"
+            placeholder="You are a grumpy pirate who secretly loves knitting. You call everybody deckhand."
+          ></textarea>
+          <div class="chips" id="roles" aria-label="Ideas"></div>
+          <button class="wide" id="role-no" hidden>Back to normal</button>
+          <p class="small">
+            Everybody can have their own, the ready-made people and yours. It is kept in this browser and used when you talk to them. Over
+            the internet it goes along with your words to the AI that answers, so leave out anything private.
+          </p>
+        </section>
+        <section id="talk" role="tabpanel" aria-labelledby="t-talk" hidden>
+          <form>
+            <textarea id="text" rows="3" maxlength="400" aria-label="What it should say" placeholder="Type what it should say"></textarea
+            ><button class="main" id="speak">Speak</button>
+          </form>
+          <button class="wide" id="save" hidden style="margin-top: 12px">Make a video of it</button>
+          <div class="chips" id="lines"></div>
+          <progress id="load" max="1" hidden></progress>
+          <p class="small"><span id="who"></span> The voice is made by AI. <span class="how"></span></p>
+        </section>
+        <details class="credits" id="private">
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"
+              />
+            </svg>
+            What happens to my photo and voice?
+          </summary>
+          <p>
+            <b>They never leave your device.</b> Your browser does all the work itself: it finds the face, makes it move, copies the voice
+            and speaks. The files it needs for that come to you; nothing of yours goes the other way.
+          </p>
+          <p>
+            <b>Try it:</b> once you have made a person and heard your voice, switch on airplane mode. Speaking still works, and so does
+            making another one.
+          </p>
+          <p>
+            <b>What is sent:</b> nothing at all if you let them think on this device (tap the line above the Talk button). Otherwise, for a
+            live talk, the words you say and the personality you wrote, as text, because the answers come from an AI at Cloudflare. We do
+            not keep them. The address that takes them refuses everything longer than a page of text, so a photo or a recording could not
+            get through.
+          </p>
+          <p>
+            <b>The camera during a talk</b> only works with thinking on this device. The pictures are looked at here, one for each thing you
+            say, and are not kept.
+          </p>
+          <p>
+            <b>What is kept:</b> your people, copied voices and personalities, in this browser only, until you delete them. Whoever uses
+            this browser can see them.
+          </p>
+          <button type="button" id="all-gone">Delete everything of mine</button>
+        </details>
+        <button class="wide" id="install" hidden>Install as an app</button>
+        <details class="credits">
+          <summary>How it works</summary>
+          <p>
+            Pocket Avatar is <a href="https://github.com/kerpopule/pocket-avatar">open source</a>: use it in your own app, change it, sell
+            it. Just say who made it.
+          </p>
+          <p>
+            The ready-made people are invented; their lips follow the voice live on your device. The voices are
+            <a href="https://huggingface.co/drmhse/nano-edge-tts-standalone">nano-edge-tts</a> by drmhse with the voices of
+            <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> by hexgrad (both Apache 2.0). Your own voice is copied by
+            <a href="https://github.com/kyutai-labs/pocket-tts">Pocket TTS</a> by Kyutai, in the browser version by vidalmaxime (both CC BY
+            4.0). When you talk to it, <a href="https://huggingface.co/TelegramMessenger/TinyASR">TinyASR</a> by Telegram (Apache 2.0)
+            understands your words on your device, and Gemma 4 by Google, running at Cloudflare, answers. If you let them think on this
+            device, <a href="https://huggingface.co/LiquidAI/LFM2.5-VL-450M">LFM2.5-VL-450M</a> or
+            <a href="https://huggingface.co/LiquidAI/LFM3-VL-2B">LFM3-VL-2B</a> by Liquid AI does it (LFM Open License 1.0: free, also for
+            businesses with less than 10 million dollars a year), run by
+            <a href="https://github.com/huggingface/transformers.js">transformers.js</a> (Apache 2.0). The files for your own voice and for
+            listening come from huggingface.co. The lips build on
+            <a href="https://github.com/chengboonrong/gnm-live-face">gnm-live-face</a> (MIT). Your own photo is made to talk by
+            <a href="https://github.com/Ampixa/talkinghead">talkinghead</a> by Ampixa (Apache 2.0, built on Ditto and LivePortrait), with
+            the original motion network of <a href="https://github.com/antgroup/ditto-talkinghead">Ditto</a> (Apache 2.0), on your device;
+            its makers ask that nobody uses it to put words into other people’s mouths. Only use a face or voice that is yours.
+            <a href="/avatar/licences.txt">Licences</a>
+          </p>
+        </details>
+      </div>
+      <button id="mind" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm6.900 8h-3a14 14 0 0 0-1.200-5.400A7 7 0 0 1 18.900 11ZM12 5.100c.8 1 1.700 3 1.900 5.900h-3.800c.2-2.900 1.100-4.900 1.900-5.900ZM9.300 5.600A14 14 0 0 0 8.100 11h-3a7 7 0 0 1 4.200-5.400ZM5.100 13h3a14 14 0 0 0 1.200 5.400A7 7 0 0 1 5.100 13Zm6.900 5.900c-.8-1-1.700-3-1.900-5.900h3.800c-.2 2.900-1.100 4.900-1.900 5.900Zm2.700-.5a14 14 0 0 0 1.200-5.400h3a7 7 0 0 1-4.200 5.400Z"
+          /></svg
+        ><span></span>
+      </button>
+      <button class="main wide" id="live">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4Zm7-4a7 7 0 0 1-6 6.9V21h-2v-3.1A7 7 0 0 1 5 11h2a5 5 0 0 0 10 0h2Z"
+          /></svg
+        ><span>Talk to Mara</span>
+      </button>
+    </main>
+    <dialog id="cam" aria-labelledby="cam-say">
+      <div class="view">
+        <video playsinline muted></video
+        ><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path fill-rule="evenodd" d="M-100-100h300v300h-300zM50 14c17 0 26 13 26 32s-11 40-26 40-26-21-26-40 9-32 26-32z" />
+          <path class="edge" d="M50 14c17 0 26 13 26 32s-11 40-26 40-26-21-26-40 9-32 26-32z" /></svg
+        ><b id="count" aria-live="assertive"></b>
+      </div>
+      <p id="cam-say" role="status"></p>
+      <p id="cam-blur" role="status" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1" y="4" width="22" height="16" rx="5" />
+          <path
+            d="M5.5 9.5a1.5 1.5 0 0 1 1.5-1.5h6a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5zM15.5 11.200l3-2.200v6l-3-2.200z"
+          /></svg
+        ><span></span>
+      </p>
+      <div class="two"><button class="main" id="cam-go">Start</button><button id="cam-end">Close</button></div>
+    </dialog>
+    <div id="peek" hidden>
+      <video playsinline muted aria-label="What it sees"></video
+      ><button id="turn" aria-label="Other camera">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 5V2L7 6.500 12 11V8a5 5 0 0 1 4.600 7l1.600 1.600A7 7 0 0 0 12 5Zm0 11a5 5 0 0 1-4.600-7L5.800 7.400A7 7 0 0 0 12 19v3l5-4.500L12 13v3Z"
+          />
+        </svg>
+      </button>
+    </div>
+    <dialog id="brain" aria-labelledby="brain-h">
+      <h2 id="brain-h">Who does the thinking?</h2>
+      <p id="brain-dry" hidden></p>
+      <div id="brains" role="radiogroup" aria-labelledby="brain-h"></div>
+      <p class="small" id="brain-say" role="status"></p>
+      <button class="wide" id="brain-end">Close</button>
+    </dialog>
+    <dialog id="naming" aria-labelledby="naming-h">
+      <h2 id="naming-h">Name this avatar</h2>
+      <form method="dialog">
+        <div class="named">
+          <span id="naming-pic"></span
+          ><input id="new-name" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-labelledby="naming-h" />
+        </div>
+        <div class="two"><button type="button" id="naming-no">Cancel</button><button class="main">Save</button></div>
+      </form>
+    </dialog>
+    <dialog id="mic" aria-labelledby="mic-say">
+      <h2 id="mic-say" tabindex="-1" autofocus>Add a voice</h2>
+      <label class="named" id="mic-who"
+        >Whose voice? <input id="mic-name" maxlength="24" autocomplete="off" placeholder="Name" enterkeyhint="done"
+      /></label>
+      <h3>Read this aloud</h3>
+      <blockquote id="mic-text"></blockquote>
+      <meter id="mic-level" min="0" max="1" aria-label="Loudness"></meter>
+      <p class="safe">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z"
+          /></svg
+        ><span>The recording stays on this device.</span>
+      </p>
+      <p id="mic-news" class="small" role="status">Somewhere quiet works best. Takes about 12 seconds.</p>
+      <div class="two" id="mic-compare" hidden><button id="mic-mine">My recording</button><button id="mic-redo">Record again</button></div>
+      <label class="check"><input type="checkbox" id="mic-own" /> This is my own voice</label>
+      <div class="two"><button class="main" id="mic-go" disabled>Start recording</button><button id="mic-end">Close</button></div>
+    </dialog>
+  </body>
 </html>
