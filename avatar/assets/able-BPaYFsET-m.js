@@ -1,0 +1,1 @@
+import{possible as e}from"./pen-Bi4U15uq-m.js";var t=()=>typeof WebAssembly>`u`;async function n(){return!(await navigator.gpu?.requestAdapter().catch(()=>null))?.features.has(`shader-f16`)}async function r(r=!0){if(t())return`strict`;if(!e()&&await n())return`graphics`;if(r&&(typeof VideoEncoder>`u`||typeof AudioEncoder>`u`))return`video`}export{n as chipless,r as missing};

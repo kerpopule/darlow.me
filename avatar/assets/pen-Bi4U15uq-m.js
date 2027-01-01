@@ -1,0 +1,1 @@
+import"./light-jGDeHI03-m.js";new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,18,1,16,0,65,0,253,15,65,0,253,15,65,0,253,15,253,133,2,11]);var e=new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,8,1,6,0,65,0,253,15,11]),t=()=>typeof WebAssembly<`u`&&WebAssembly.validate(e);export{t as possible};

@@ -1,1 +1,0 @@
-var e=()=>typeof WebAssembly>`u`;async function t(t=!0){if(e())return`strict`;let n=await navigator.gpu?.requestAdapter().catch(()=>null);if(!n)return`graphics`;if(!n.features.has(`shader-f16`))return`half`;if(t&&(typeof VideoEncoder>`u`||typeof AudioEncoder>`u`))return`video`}export{t as missing};
