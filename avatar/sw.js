@@ -1,6 +1,6 @@
 // Makes the avatar page a proper web app: it opens at once and works without a connection. Only this website's own files are kept here,
 // so that they need not be loaded twice; nothing a visitor makes passes through. Its version is in its address (sw.js?v=...).
-const V = new URL(location).searchParams.get('v') || 'x', AT = new URL('./', location).pathname, NEW = `avatar-page-${V}`, RUN = 'avatar-run-1';
+const V = new URL(location).searchParams.get('v') || 'x', AT = new URL('./', location).pathname, NEW = `avatar-page-${V}`, RUN = 'avatar-run-1', DEEP = 'avatar-3d-1';
 const BIG = /^photo\/run\/|^assets\/.*\.(wasm|bin)$/; // the same in many versions: kept once for all of them
 const say = r => { if (!r.ok) throw new Error(r.status); return r; };
 /** From the net; an answer that is no good is not believed: asked once more, past the browser's own store. */
@@ -19,6 +19,32 @@ async function rest() {
   for (const f of run) await get(d, f);
   for (const f of later) await get(BIG.test(f) ? d : c, f);
 }
+/** The 3D part (3d/files.json: its files with their sums) has a store of its own. What is unchanged in a new version is not fetched again. */
+let list3;
+const deep = () => (list3 ??= (async () => {
+  const c = await caches.open(DEEP), at = `${AT}3d/files.json`, old = await c.match(at);
+  try { const r = say(await fetch(at, { cache: 'no-cache' })); await c.put(at, r.clone()); return await r.json(); } catch (e) { list3 = undefined; if (old) return old.json(); throw e; }
+})());
+const sum3 = (f, l) => `${AT}3d/${f}?sum=${l[f][0]}`;
+async function solid(f) {
+  const l = await deep();
+  if (!l[f]) return fetch(`${AT}3d/${f}`);
+  const c = await caches.open(DEEP), k = sum3(f, l), old = await c.match(k);
+  if (old) return old;
+  const r = await net(`${AT}3d/${f}`, { cache: 'no-cache' });
+  if (r.status === 200) await c.put(k, r.clone()).catch(() => {});
+  return r;
+}
+/** All of it that the buttons need, for a visitor without a connection; then what an older version left behind goes. */
+async function rest3(share) {
+  list3 = undefined;
+  const l = await deep(), c = await caches.open(DEEP), todo = Object.keys(l).filter(f => l[f][2]), all = todo.reduce((a, f) => a + l[f][1], 0);
+  let n = 0;
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let f; (f = todo.shift()) !== undefined;) { const k = sum3(f, l); if (!(await c.match(k))) await c.put(k, say(await net(`${AT}3d/${f}`, { cache: 'no-cache' }))); n += l[f][1]; share?.(n / all); } }));
+  const now = new Set(Object.keys(l).map(f => new URL(sum3(f, l), location).href));
+  for (const k of await c.keys()) if (k.url.includes('?sum=') && !now.has(k.url)) await c.delete(k);
+}
+addEventListener('message', e => { if (e.data?.solid) e.waitUntil(rest3(p => e.ports[0]?.postMessage(p)).then(() => true, x => (console.warn('3d', x), false)).then(ok => e.ports[0]?.postMessage(ok))); });
 addEventListener('message', e => { if (e.data === 'all' || e.data?.all) e.waitUntil(rest().then(() => true, () => false).then(ok => e.ports[0]?.postMessage(ok))); });
 addEventListener('install', e => e.waitUntil(first().then(() => skipWaiting())));
 // The version before stays until the next one: a page that is still open may need its files.
@@ -50,6 +76,7 @@ async function page(request) {
 addEventListener('fetch', e => {
   const { request } = e, u = new URL(request.url), f = u.pathname.slice(AT.length);
   if (request.method !== 'GET' || u.origin !== location.origin || !u.pathname.startsWith(AT)) return; // words of a talk and everything elsewhere: not our business
+  if (f.startsWith('3d/')) { if (!request.headers.has('range')) e.respondWith(solid(f.slice(3))); return; }
   if (request.mode === 'navigate') { if (!f || f === 'index.html') e.respondWith(page(request)); return; }
   if (/^people\/[\w-]+\.mp4$/.test(f)) e.respondWith(film(request));
   else if (request.headers.has('range')) return;
